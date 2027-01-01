@@ -105,3 +105,7 @@ body:not(.free) #bHorn{display:none}.free #clock strong{font-size:24px}.free #fi
 .board{width:min(460px,100%);background:#fff;color:var(--ink);border-radius:16px;padding:18px}.board h2{margin:0 0 12px;text-align:center}.board ul{list-style:none;margin:0;padding:0}.board li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #d5dbe8}.board li>i{flex:none;width:14px;height:14px;border-radius:50%;margin-top:4px;border:1px solid #0003}.board li>div{flex:1;min-width:0}.board li span{display:block;font-size:14px;line-height:1.35;color:#4a587a}.board .r{flex:none;text-align:right;max-width:46%}.board li>.r{flex:0 1 auto}.board li button{min-height:44px;font-size:14px;text-decoration:underline;color:#4a587a}.board .none{display:block;text-align:center;padding:22px 0}#lbMsg:empty{display:none}#lbMsg{text-align:center}.board .fine{font-size:13px;color:#4a587a;text-align:center;margin:12px 0}
 #share{text-align:center}#share p{margin:0 0 6px;line-height:1.4}#share button{min-height:44px;font:inherit;font-weight:700;text-decoration:underline;color:var(--blue)}
 #lb{z-index:60}
+
+/* how the car drives */
+#carSay{text-align:center;font-weight:600;margin:8px 0 10px;line-height:1.35;min-height:1.35em}
+#carBars{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:0 0 8px;font-size:14px}#carBars i{display:block;height:7px;border-radius:4px;background:#0f3382;margin-top:3px;overflow:hidden}#carBars b{display:block;height:100%;border-radius:4px;background:#ffd23e;transition:width .25s}
