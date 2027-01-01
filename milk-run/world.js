@@ -323,7 +323,7 @@ MR.build = (data, cond) => {
   const ban = new T.Mesh(new T.BoxGeometry(fw, 1.3, .2), new T.MeshLambertMaterial({ map: chk })); ban.position.y = 5; fin.add(ban); for (const s of [-1, 1]) { const m = new T.Mesh(new T.CylinderGeometry(.13, .13, 5.6), new T.MeshLambertMaterial({ color: '#e5322d' })); m.position.set(s * fw / 2, 2.8, 0); fin.add(m); }
   const fl = label(data.b.name, '#e5322d'); fl.scale.set(10, 2.5, 1); fl.position.y = 7.4; fin.add(fl); fin.position.set(F.x, F.y, F.z); fin.rotation.y = -Math.atan2(F.dx, -F.dz); scene.add(fin);
 
-  return { scene, sun, line, steps, terr, ground, near, walls, trunks, ST, paved: (x, z) => near(x, z).d < 1.6 || inAny(x, z, area.parking), area, wet, cond, gpsTime: data.route.duration, dist: data.route.distance, count: { roads: roads.length, buildings: bld.length, extra, trees: pine.length + leaf.length },
+  return { scene, sun, line, steps, terr, ground, near, segs, walls, trunks, ST, paved: (x, z) => near(x, z).d < 1.6 || inAny(x, z, area.parking), area, wet, cond, gpsTime: data.route.duration, dist: data.route.distance, count: { roads: roads.length, buildings: bld.length, extra, trees: pine.length + leaf.length },
     dispose() { scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { for (const k of ['map', 'emissiveMap']) if (o.material[k]) o.material[k].dispose(); o.material.dispose(); } }); } };
 };
 })();

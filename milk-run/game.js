@@ -9,7 +9,8 @@ const db = (() => { const open = () => new Promise((ok, no) => { const r = index
   const run = (mode, f) => open().then(d => new Promise((ok, no) => { const t = d.transaction('maps', mode), q = f(t.objectStore('maps')); t.oncomplete = () => { d.close(); ok(q.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; }));
   return { get: k => run('readonly', s => s.get(k)).catch(() => null), put: (k, v) => run('readwrite', s => s.put(v, k)).catch(() => {}), del: k => run('readwrite', s => s.delete(k)).catch(() => {}) }; })();
 
-const R = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' });
+let R, no3D = false; try { R = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }); }
+catch { no3D = true; const nop = () => {}; R = { shadowMap: {}, capabilities: { maxTextureSize: 2048 }, info: { render: {} }, setPixelRatio: nop, setSize: nop, setViewport: nop, setScissor: nop, setScissorTest: nop, setClearColor: nop, clear: nop, render: nop }; }
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.15;
 let pr = Math.min(devicePixelRatio || 1, 1.75); const touch = matchMedia('(pointer:coarse)').matches; MR.maxTex = Math.min(R.capabilities.maxTextureSize, touch ? 2048 : 4096); document.body.classList.toggle('touch', touch);
 const cam = new T.PerspectiveCamera(62, 1, .6, 1400);
@@ -79,10 +80,17 @@ async function start(a, b) { initSound(); $('msg').textContent = ''; $('load').h
   try { if (!a) { id = 'sample'; data = MR.sampleTown(); } else { id = rid(a, b); say('Opening your route', .05); data = await db.get(id);
       if (!data) { data = await MR.download(a, b, say); if (!data.note) await db.put(id, data); }
       const l = store.get('routes', []).filter(r => r.id !== id); l.unshift({ id, a: data.a, b: data.b, dist: data.route.distance, gps: data.route.duration }); store.set('routes', l.slice(0, 20)); }
-    say('Planting trees and painting lines', .85); await tick(); makeWorld(); say('', 1); $('load').hidden = true; begin(); }
+    say('Planting trees and painting lines', .85); await tick(); makeWorld(); say('', 1); $('load').hidden = true; if (location.hash === '#check') { check(); return; } if (no3D) { menu(); $('msg').textContent = 'This browser can’t draw 3D graphics. Try Safari or Chrome on your phone.'; return; } begin(); }
   catch (e) { console.error(e); menu(); $('msg').textContent = e.message && !/HTTP|fetch|abort|undefined|null/i.test(e.message) ? e.message : 'That route didn’t load. Check your connection and try again in a minute.'; } }
 function makeWorld() { if (world) world.dispose(); world = MR.build(data, cond); }
 function menu() { mode = 'menu'; $('menu').hidden = false; for (const k of ['load', 'hud', 'pause', 'done']) $(k).hidden = true; listSaved(); hush(); }
+
+/* milk-run/#check : builds a route, sends the robot driver down it and shows a flat map with the numbers */
+function check() { begin(); mode = 'check'; P.auto = true; const W = world, path = [], t0 = performance.now(); let n = 0, stuck = 0, maxStep = 0, y = P.y; mode = 'race'; while (mode === 'race' && n++ < 120 * 1500) { step(1 / 120); maxStep = Math.max(maxStep, Math.abs(P.y - y)); y = P.y; if (n % 30 === 0) path.push([P.x, P.z]); stuck = Math.abs(P.f || 0) < .5 && P.t > 2 ? stuck + 1 : 0; if (stuck > 600) { reset(); stuck = 0; path.resets = (path.resets || 0) + 1; } }
+  const L = W.line, xs = L.map(q => q.x), zs = L.map(q => q.z), a = Math.min(...xs) - 150, b = Math.min(...zs) - 150, s = 560 / Math.max(Math.max(...xs) - a + 150, Math.max(...zs) - b + 150), c = document.createElement('canvas'); c.width = c.height = 560; c.style.cssText = 'position:fixed;left:0;top:0;z-index:9;background:#dfe8cf'; const g = c.getContext('2d'); g.setTransform(s, 0, 0, s, -a * s, -b * s);
+  g.fillStyle = '#5b9bd0'; for (const r of W.area.water) { g.beginPath(); for (const p of r) p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.fill('evenodd'); } const all = h => new Set([...h.m.values()].flat());
+  for (const q of all(W.segs)) { g.lineWidth = q.w; g.strokeStyle = q.r.bridge ? '#d08020' : '#777'; g.beginPath(); g.moveTo(q.x1, q.z1); g.lineTo(q.x2, q.z2); g.stroke(); } g.lineWidth = 2; g.strokeStyle = '#a33'; g.beginPath(); for (const q of all(W.walls)) { g.moveTo(q.x1, q.z1); g.lineTo(q.x2, q.z2); } g.stroke(); g.strokeStyle = '#06f'; g.lineWidth = 5; g.beginPath(); path.forEach(q => g.lineTo(...q)); g.stroke(); document.body.append(c);
+  const ys = L.map(q => q.y), d = document.createElement('pre'); d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fff;color:#000;padding:8px;font-size:13px;white-space:pre-wrap'; d.textContent = JSON.stringify({ result: mode, drive: +P.t.toFixed(1), gps: W.gpsTime, metres: W.dist, ...W.count, hits: P.hits, resets: path.resets || 0, climb: [Math.min(...ys).toFixed(0), Math.max(...ys).toFixed(0)], biggestStep: +maxStep.toFixed(2), simMs: Math.round(performance.now() - t0), note: data.note, steps: W.steps.map(q => q.name) }); document.body.append(d); mode = 'check'; }
 
 /* ---------- race ---------- */
 let P, me, ghost, gRec, best, traffic, fx, snowP, tSkip = 0, view = store.get('view', 0), mini, holdMsg = 0;
