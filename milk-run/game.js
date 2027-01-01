@@ -180,6 +180,7 @@ function auto() { // a robot driver, used to test routes
   const L = world.line, v = Math.hypot(P.vx, P.vz), ST = world.ST, a = L[Math.min(L.length - 1, P.i + Math.round((5 + v * .5) / ST))], tx = a.x - a.dz * a.off, tz = a.z + a.dx * a.off; let d = Math.atan2(tx - P.x, -(tz - P.z)) - P.h; d = Math.atan2(Math.sin(d), Math.cos(d)); let vm = 55; const A = 14 * COND[cond];
   for (let k = 2; k < 30 && P.i + k + 3 < L.length; k++) { const p = L[P.i + k - 2], q = L[P.i + k + 3], u = L[P.i + k - 1], w = L[P.i + k + 1], /* a hairpin turns all at once, so look at a short stretch too */ cr = Math.max(Math.acos(clamp(p.dx * q.dx + p.dz * q.dz, -1, 1)) / (5 * ST), Math.acos(clamp(u.dx * w.dx + u.dz * w.dz, -1, 1)) / (2 * ST)), vc = Math.sqrt(A / Math.max(.003, cr)) * .85; vm = Math.min(vm, Math.sqrt(vc * vc + 2 * 9 * COND[cond] * Math.max(0, k - 3) * ST)); }
   for (const t of traffic) { const q = L[P.i], dx = t.m.position.x - P.x, dz = t.m.position.z - P.z, u = dx * q.dx + dz * q.dz; if (t.dir > 0 && u > 0 && u < 70 && Math.abs(dz * q.dx - dx * q.dz) < 2.2) vm = Math.min(vm, t.v + Math.sqrt(2 * 9 * Math.max(0, u - 8))); }
+  if (Math.abs(d) > .5) vm = Math.min(vm, Math.abs(d) > 1 ? 4.5 : 7); /* not on the gas again until the turn is done */
   return { steer: clamp(d * 2.4, -1, 1), gas: v < vm ? 1 : 0, brake: v > vm + 1.5 ? 1 : 0, boost: 0, hand: 0 }; }
 
 /* ---------- crashes ---------- */
