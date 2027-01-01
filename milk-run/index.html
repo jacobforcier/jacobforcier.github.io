@@ -14,7 +14,7 @@
 <meta name="description" content="Race your own car down your own streets. Beat the GPS to the store.">
 <meta name="theme-color" content="#1b49ad">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b49ad'/%3E%3Cpath d='M9 13l3-7h8l3 7v14H9z' fill='%23fff'/%3E%3Cpath d='M9 17h14v5H9z' fill='%23e5322d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head><body>
 <canvas id="c"></canvas>
 
@@ -65,10 +65,10 @@
   <div id="speed"><strong id="mph">0</strong><span>mph</span><i id="bo"></i></div>
   <div id="big"></div>
   <div id="tools"><button id="bPause" aria-label="Pause">II</button><button id="bCam">View</button><button id="bReset">Reset</button></div>
-  <div id="touch"><div id="zone"></div><div id="steer"><i id="knob"></i></div><div id="pedals"><button id="pBoost"><span>Boost</span></button><button id="pBrake"><span>Brake</span></button><button id="pGas"><span>Gas</span></button></div></div>
+  <div id="touch"><div id="zone"></div><div id="look"></div><div id="steer"><i id="knob"></i></div><div id="pedals"><button id="pBoost"><span>Boost</span></button><button id="pBrake"><span>Brake</span></button><button id="pGas"><span>Gas</span></button></div></div>
 </div>
 
-<div id="pause" class="over" hidden><div class="panel"><h2>Paused</h2><button class="big" id="resume">Keep going</button><button id="restart">Start over</button><button id="fixHome">Fix the closest house</button><p id="fixMsg" role="status"></p><button id="assist"></button><button id="mute">Sound: on</button><button id="quit">Back to the garage</button><p class="how"><b>Drift:</b> tap Brake while you’re turning fast, then hold the turn. Drifting and close passes fill your Boost.</p><p class="keys">Arrows or WASD to drive, Shift to boost, Space for the handbrake, R to reset, C for view</p></div></div>
+<div id="pause" class="over" hidden><div class="panel"><h2>Paused</h2><button class="big" id="resume">Keep going</button><button id="restart">Start over</button><button id="fixHome">Fix the closest house</button><p id="fixMsg" role="status"></p><button id="assist"></button><button id="mute">Sound: on</button><button id="quit">Back to the garage</button><p class="how"><b>Look around:</b> drag your right thumb above the pedals. To keep driving while you look, slide up off the Gas. Let go and you’re looking straight ahead again.</p><p class="how"><b>Drift:</b> tap Brake while you’re turning fast, then hold the turn. Drifting and close passes fill your Boost.</p><p class="keys">Arrows or WASD to drive, Shift to boost, Space for the handbrake, R to reset, C for view</p></div></div>
 
 <dialog id="homeDlg"><form method="dialog" id="homeForm"><h2>Fix this house</h2><p id="hWhere"></p>
   <label>Color<input type="color" id="hColor"></label>
@@ -80,5 +80,5 @@
   <label>Attached garage<select id="hGar"><option value="">Use the map</option><option value="0">None</option><option value="1">1 car</option><option value="2">2 cars</option></select></label>
   <div class="row"><button type="button" id="hUndo" class="link">Undo my changes</button><button type="button" id="hCancel">Cancel</button><button type="submit" class="ok">Save</button></div><p class="how">Saving restarts the race. Your changes stay in this browser.</p></form></dialog>
 <div id="done" class="over" hidden><div id="receipt"></div><div class="after"><button class="big" id="again">Race again</button><button id="swap">Race the trip back</button><button id="quit2">Garage</button></div></div>
-<script src="three.min.js"></script><script src="world.js?v=30"></script><script src="cars.js?v=11"></script><script src="game.js?v=24"></script>
+<script src="three.min.js"></script><script src="world.js?v=30"></script><script src="cars.js?v=11"></script><script src="game.js?v=25"></script>
 </body></html>
