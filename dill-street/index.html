@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dill Street Pickleball</title>
+<meta name="description" content="Draft the neighborhood kids and play slow, silly backyard pickleball.">
+<meta name="theme-color" content="#2b1d33">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Grandstander;src:url(../assets/grandstander.woff2);font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--ink:#2b1d33;--sun:#ffd23f;--sky:#7fd0f5;--grass:#6fb53a;--red:#e23b2e;--wood:#c98a4b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--sky);color:var(--ink);font:500 16px/1.4 Grandstander,"Comic Sans MS","Trebuchet MS",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p{margin:0}h2{font-size:30px;font-weight:900;line-height:1.05}
+button,input,select{font:inherit;color:inherit}
+button{min-height:48px;padding:8px 18px 6px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-weight:900;font-size:18px;box-shadow:0 4px 0 var(--ink);cursor:pointer;touch-action:manipulation}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #1f8fe0;outline-offset:2px}
+button.go{background:var(--sun)}button.hot{background:var(--red);color:#fff}
+.plain{min-height:44px;background:none;border:0;box-shadow:none;padding:6px 8px;text-decoration:underline;font-size:16px;font-weight:700}
+#app{position:fixed;inset:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#home{position:fixed;inset:0;width:100%;height:100%;display:block}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:860px;margin:0 auto;display:grid;gap:14px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:16px;display:grid;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>.grow{flex:1 1 130px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="home" aria-hidden="true"></canvas>
+<div id="app">
+
+<style>
+#title{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px}
+.sign{position:relative;background:var(--wood);border:4px solid var(--ink);border-radius:12px;padding:14px 26px 8px;text-align:center;transform:rotate(-2deg);margin-top:10px;box-shadow:inset 0 0 0 4px #dda565,0 7px 0 rgba(43,29,51,.35)}
+.sign::before,.sign::after{content:"";position:absolute;top:8px;width:10px;height:10px;border-radius:50%;background:var(--ink)}.sign::before{left:8px}.sign::after{right:8px}
+.sign h1{font-size:clamp(40px,12vw,76px);font-weight:900;line-height:.9;color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill}
+.sign p{font-size:clamp(22px,6.400vw,38px);font-weight:900;color:var(--sun);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;line-height:1.2}
+.menu{display:grid;gap:11px;width:min(440px,100%);grid-template-columns:repeat(2,minmax(0,1fr))}
+.menu .wide{grid-column:1/-1;font-size:22px;min-height:56px}
+</style>
+<section id="title" class="screen">
+  <div class="sign"><h1>Dill Street</h1><p>Pickleball</p></div>
+  <div class="menu">
+    <button id="b-resume" class="go wide" hidden>Back to the tournament</button>
+    <button id="b-tour" class="go wide">Tournament</button>
+    <button id="b-quick">Quick game</button>
+    <button id="b-online">Play a buddy</button>
+    <button id="b-kids">Meet the kids</button>
+    <button id="b-set">Settings</button>
+  </div>
+</section>
+
+<style>
+.nameplate{display:flex;align-items:center;gap:12px;border-radius:14px;border:3px solid var(--ink);padding:10px 14px;color:#fff;font-weight:900;font-size:24px;line-height:1.05;text-shadow:0 2px 0 var(--ink);overflow-wrap:anywhere}
+.nameplate svg{flex:none;border:3px solid var(--ink);border-radius:50%;background:#fff}
+input[type=text]{width:100%;min-height:50px;border:3px solid var(--ink);border-radius:12px;padding:6px 14px 3px;font-size:20px;font-weight:700;background:#fff;user-select:text;-webkit-user-select:text}
+select{min-height:48px;border:3px solid var(--ink);border-radius:12px;padding:4px 10px 2px;font-weight:700;background:#fff;width:100%;font-size:16px}
+.sw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+.sw button{min-height:0;padding:0;aspect-ratio:1;border-radius:50%;box-shadow:none}.sw [aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ink)}
+.mas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mas button{padding:6px 2px;font-size:14px;line-height:1.05;display:grid;justify-items:center;gap:3px;box-shadow:none;align-content:center}.mas [aria-pressed=true]{background:var(--sun)}
+.kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.kid{padding:0;min-height:0;overflow:hidden;box-shadow:none;position:relative;background:#cdeefd;font-size:15px;line-height:1}
+.kid canvas{display:block;width:100%;height:82px}.kid b{display:block;background:#fff;border-top:3px solid var(--ink);padding:6px 2px 3px}
+.kid[aria-pressed=true]{background:var(--sun)}.kid.gone{opacity:1}.kid.gone canvas{filter:grayscale(1);opacity:.35}
+.kid i{position:absolute;inset:auto 4px 32px;border-radius:6px;border:2px solid var(--ink);font-size:13px;font-style:normal;color:#fff;padding:3px 2px 1px;text-shadow:0 1px 0 var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail{display:grid;grid-template-columns:118px minmax(0,1fr);gap:4px 14px;align-items:center}
+.detail canvas{width:118px;height:180px;grid-row:span 1}
+.stat{display:grid;grid-template-columns:54px minmax(0,1fr) 22px;gap:8px;align-items:center;font-weight:700;font-size:15px}
+.stat div{height:13px;border:2px solid var(--ink);border-radius:7px;background:#eee;overflow:hidden}.stat u{display:block;height:100%;background:var(--red)}
+.quirk{background:var(--sun);border-radius:10px;padding:8px 12px 6px;grid-column:1/-1}
+.teams{display:grid;gap:6px}.trow{display:flex;align-items:center;gap:8px;font-weight:700;border-radius:10px;padding:3px 6px}
+.trow.on{background:var(--sun)}.trow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trow svg{flex:none}
+.trow canvas{width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);background:#cdeefd;flex:none}.trow em{width:38px;height:38px;border-radius:50%;border:2px dashed #a99bb3;flex:none}
+.stick{position:sticky;bottom:0;z-index:2}
+.seg{display:flex;border:3px solid var(--ink);border-radius:13px;overflow:hidden}.seg button{flex:1;border:0;border-radius:0;box-shadow:none;padding:8px 4px 6px;font-size:16px;min-height:46px}.seg button+button{border-left:3px solid var(--ink)}.seg [aria-pressed=true]{background:var(--sun)}
+label.f,.f{display:grid;gap:5px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-weight:700}td,th{padding:7px 4px 5px;text-align:right;border-bottom:2px solid #e6dfea}td:first-child,th:first-child{text-align:left}tr.me{background:var(--sun)}
+.juice{height:12px;border-top:3px solid var(--ink);background:#eee}.juice u{display:block;height:100%;background:#4c9a2a}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.vs>div{border:3px solid var(--ink);border-radius:16px;overflow:hidden;text-align:center;font-weight:900}
+.vs canvas{width:50%;height:118px;display:inline-block;vertical-align:bottom}.vs p{background:#fff;border-top:3px solid var(--ink);padding:7px 6px 4px;line-height:1.1;overflow-wrap:anywhere}
+.big{font-size:64px;font-weight:900;line-height:1;text-align:center}
+</style>
+<main id="ui" class="screen" hidden></main>
+
+<style>
+#match{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--ink);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#match[hidden]{display:none}
+#score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;align-items:stretch;color:#fff;font-weight:900;border-bottom:3px solid var(--ink);flex:none}
+#score .t{display:flex;align-items:center;gap:5px;padding:6px 6px;text-shadow:0 2px 0 var(--ink);font-size:13px;line-height:1.05}#score .t:nth-child(3){flex-direction:row-reverse;text-align:right}
+#score .t span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}#score svg{flex:none}
+#nums{background:var(--ink);font-size:30px;padding:8px 12px 2px;white-space:nowrap;line-height:1.1;text-align:center}
+#quit{border:0;border-radius:0;box-shadow:none;background:var(--ink);color:#fff;padding:0 14px;font-size:16px}
+#field{flex:1;min-height:0;position:relative;background:var(--sky)}#court{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:max-content;max-width:94%;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:6px 12px 4px;font-weight:700;font-size:15px;line-height:1.2;text-align:center;pointer-events:none}
+#booth{flex:none;display:flex;align-items:center;gap:8px;background:var(--wood);border-block:3px solid var(--ink);padding:4px 8px;height:90px}
+#booth canvas{width:56px;height:70px;flex:none}
+#say{flex:1;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 10px 4px;font-weight:700;line-height:1.18;font-size:16px;height:76px;overflow:hidden;display:flex;align-items:center}
+#shots{flex:none;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;padding:10px 12px 14px;background:var(--ink)}
+#pad{height:96px;border-radius:20px;background:#45325a;display:grid;place-items:center;touch-action:none;cursor:grab;position:relative}
+#pad i{position:absolute;width:88px;height:88px;border-radius:50%;border:3px dashed #8d78a5}
+#knob{width:54px;height:54px;border-radius:50%;background:var(--sun);border:3px solid #120a18;display:grid;place-items:center;font-weight:900;font-size:16px;padding-top:3px;pointer-events:none;position:relative}
+#lob{height:96px;background:#8fd3ff;font-size:24px;line-height:1;box-shadow:0 4px 0 #000;padding:6px}#lob small{display:block;font-size:13px;font-weight:700;margin-top:5px;line-height:1.1}
+#lob[aria-pressed=true]{background:var(--sun);transform:translateY(3px);box-shadow:0 1px 0 #000}
+@media(min-width:800px){#booth,#shots{padding-inline:max(16px,calc(50vw - 380px))}}
+#dlg{position:absolute;inset:0;background:rgba(43,29,51,.6);display:grid;place-items:center;padding:16px;z-index:9}#dlg[hidden]{display:none}#dlg .card{width:min(430px,100%);max-height:92%;overflow:auto}
+</style>
+<section id="match" hidden>
+  <div id="score"><div class="t" id="t0"></div><div id="nums">0 - 0</div><div class="t" id="t1"></div><button id="quit" aria-label="Pause">Menu</button></div>
+  <div id="field"><canvas id="court" aria-label="Pickleball court. Tap the far side to aim."></canvas><div id="hint" hidden></div></div>
+  <div id="booth"><canvas id="f0"></canvas><div id="say" aria-live="polite"></div><canvas id="f1"></canvas></div>
+  <div id="shots"><div id="pad" aria-label="Thumb pad: drag to run"><i></i><div id="knob">Run</div></div><button id="lob" aria-pressed="false">Lob<small>next hit goes up and over</small></button></div>
+</section>
+<div id="dlg" hidden></div>
+</div>
+<script src="kids.js"></script>
+<script src="lines.js"></script>
+<script src="talk.js"></script>
+<script src="court.js"></script>
+<script src="match.js"></script>
+<script src="mqtt.min.js"></script>
+<script src="net-web.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
