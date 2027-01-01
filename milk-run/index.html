@@ -5,7 +5,7 @@
 <meta name="description" content="Race your own car down your own streets. Beat the GPS to the store.">
 <meta name="theme-color" content="#1b49ad">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b49ad'/%3E%3Cpath d='M9 13l3-7h8l3 7v14H9z' fill='%23fff'/%3E%3Cpath d='M9 17h14v5H9z' fill='%23e5322d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head><body>
 <canvas id="c"></canvas>
 
@@ -24,6 +24,7 @@
     <div id="fromR" class="results"></div>
     <form id="toF" class="place"><label for="to">To</label><div><input id="to" placeholder="The supermarket" autocomplete="off" enterkeyhint="search"><button>Find</button></div></form>
     <div id="toR" class="results"></div>
+    <div id="ways" hidden><p id="wayMsg" role="status"></p><canvas id="wayMap" width="880" height="560" hidden aria-label="Map of the route choices"></canvas><div id="wayList" role="group" aria-label="Route choices"></div></div>
     <div class="seg" id="cond" role="group" aria-label="Conditions"><button data-c="clear">Day</button><button data-c="sunset">Sunset</button><button data-c="night">Night</button><button data-c="snow">Snow</button></div>
     <button id="go" class="big" disabled>Race it</button>
     <p id="msg" role="status"></p>
@@ -68,5 +69,5 @@
   <label>Attached garage<select id="hGar"><option value="">Use the map</option><option value="0">None</option><option value="1">1 car</option><option value="2">2 cars</option></select></label>
   <div class="row"><button type="button" id="hUndo" class="link">Undo my changes</button><button type="button" id="hCancel">Cancel</button><button type="submit" class="ok">Save</button></div><p class="how">Saving restarts the race. Your changes stay in this browser.</p></form></dialog>
 <div id="done" class="over" hidden><div id="receipt"></div><div class="after"><button class="big" id="again">Race again</button><button id="swap">Race the trip back</button><button id="quit2">Garage</button></div></div>
-<script src="three.min.js"></script><script src="world.js?v=14"></script><script src="cars.js?v=10"></script><script src="game.js?v=14"></script>
+<script src="three.min.js"></script><script src="world.js?v=15"></script><script src="cars.js?v=10"></script><script src="game.js?v=15"></script>
 </body></html>

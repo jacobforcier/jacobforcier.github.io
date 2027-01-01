@@ -27,6 +27,8 @@ header p{margin-top:16px;font-size:18px;font-weight:600}
 .card .link{color:var(--blue)}
 .results button{display:block;width:100%;text-align:left;padding:9px 12px;border-bottom:1px solid #dbe2f2;line-height:1.25}
 .results small{display:block;color:#51607f}.results p{padding:8px 2px;color:#8b1f1b;font-size:15px}
+#ways{margin-top:14px}#wayMsg{font-weight:800;font-size:15px;margin-bottom:6px}#wayMap{display:block;width:100%;height:auto;border-radius:10px;cursor:pointer}
+#wayList button{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;width:100%;text-align:left;border:2px solid #b9c6e4;border-radius:10px;padding:8px 12px;margin-top:8px}#wayList button.on{border-color:var(--blue);background:var(--pale)}#wayList strong{font-size:18px}#wayList span{flex:1;min-width:0;font-size:15px;color:#3c4a68}#wayList em{font-style:normal;font-weight:700;font-size:13px;color:#136b3a}
 .seg{display:flex;background:var(--pale);border-radius:10px;padding:4px;margin:16px 0 12px}
 .seg button{flex:1;border-radius:7px;font-weight:700;color:var(--deep);min-height:42px}.seg button.on{background:#fff;box-shadow:0 1px 4px #1b49ad44}
 .big{display:block;width:100%;min-height:56px;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:20px}

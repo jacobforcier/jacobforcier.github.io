@@ -50,16 +50,23 @@ MR.search = async (q, near) => {
 /* ---------- download a route and everything beside it ---------- */
 const havKm = (a, b) => { const k = Math.PI / 180, x = (b.lon - a.lon) * k * Math.cos((a.lat + b.lat) / 2 * k), y = (b.lat - a.lat) * k; return Math.hypot(x, y) * 6371; };
 MR.havKm = havKm;
-async function fetchRoute(a, b) {
-  const path = `/route/v1/driving/${a.lon.toFixed(6)},${a.lat.toFixed(6)};${b.lon.toFixed(6)},${b.lat.toFixed(6)}?overview=full&geometries=geojson&steps=true`;
-  let j, err;
-  for (const h of ['https://router.project-osrm.org', 'https://routing.openstreetmap.de/routed-car']) try { j = await getJSON(h + path); break; } catch (e) { err = e; }
+const OSRM = ['https://router.project-osrm.org', 'https://routing.openstreetmap.de/routed-car'];
+const shapeRoute = r => { const steps = []; r.legs.forEach((g, n) => g.steps.forEach(s => { const t = s.maneuver.type, mid = (t === 'arrive' && n < r.legs.length - 1) || (t === 'depart' && n > 0), name = s.name || s.ref || '', l = steps[steps.length - 1]; if (mid || (l && n && l.name === name && s.maneuver.modifier === 'straight')) { if (l) l.d += s.distance; return; } steps.push({ name, d: s.distance, type: t, mod: s.maneuver.modifier || 'straight' }); })); return { coords: r.geometry.coordinates, duration: r.duration, distance: r.distance, steps }; };
+async function askRoute(pts, alt) { const path = `/route/v1/driving/${pts.map(p => p.lon.toFixed(6) + ',' + p.lat.toFixed(6)).join(';')}?overview=full&geometries=geojson&steps=true${alt ? '&alternatives=3' : '&continue_straight=true'}`; let j; for (const h of OSRM) try { j = await getJSON(h + path, {}, 12000); break; } catch { j = null; }
   if (!j) throw Error('The free directions service didn’t answer. Try again in a minute.');
-  if (!j.routes || !j.routes.length) throw Error('There’s no driving route between those two places.');
-  const r = j.routes[0];
-  return { coords: r.geometry.coordinates, duration: r.duration, distance: r.distance,
-    steps: r.legs[0].steps.map(s => ({ name: s.name || s.ref || '', d: s.distance, type: s.maneuver.type, mod: s.maneuver.modifier || 'straight' })) };
-}
+  if (!j.routes || !j.routes.length) throw Error('There’s no driving route between those two places.'); return j.routes.map(shapeRoute); }
+const fetchRoute = async (a, b) => (await askRoute([a, b], false))[0];
+/* Up to three ways to get there. Short trips rarely come with alternatives, so go looking: aim through a spot off to each side */
+MR.routes = async (a, b) => {
+  if (havKm(a, b) > MAX_KM) throw Error('That’s too far for one race. Pick two places within about 12 miles.');
+  const kx = 111320 * Math.cos(a.lat * Math.PI / 180), ky = 110540, cells = r => { const o = [], C = r.coords; for (let i = 0; i < C.length - 1; i++) { const dx = (C[i + 1][0] - C[i][0]) * kx, dy = (C[i + 1][1] - C[i][1]) * ky, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 12)); for (let k = 0; k < n; k++) o.push([(C[i][0] * kx + dx * k / n) / 30, (C[i][1] * ky + dy * k / n) / 30]); } return o; }, set = c => { const s = new Set(); for (const [x, y] of c) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) s.add((Math.round(x) + i) + ',' + (Math.round(y) + j)); return s; };
+  const doubles = c => { /* share of the drive spent on road already covered */ const seen = new Map(); let d = 0; c.forEach(([x, y], i) => { const k = Math.round(x) + ',' + Math.round(y), p = seen.get(k); if (p !== undefined && i - p > 14) d++; else seen.set(k, i); }); return d / c.length; };
+  const got = [], take = r => { if (r.distance > MAX_KM * 1000) return; const c = cells(r); if (got.length) { if (r.duration > got[0].duration * 1.9 + 60 || doubles(c) > .035) return; for (const g of got) { let same = 0; for (const [x, y] of c) if (g.near.has(Math.round(x) + ',' + Math.round(y))) same++; if (same / c.length > .72) return; } } got.push({ ...r, near: set(c) }); };
+  (await askRoute([a, b], true)).forEach(take); const m = got[0]; if (!m) throw Error('That drive is over 12 miles. Pick somewhere closer.');
+  const dx = (b.lon - a.lon) * kx, dy = (b.lat - a.lat) * ky, D = Math.hypot(dx, dy) || 1, tries = [[.5, .24], [.5, -.24], [.35, .36], [.65, -.36], [.65, .2], [.35, -.2], [.5, .5], [.5, -.5]];
+  for (let i = 0; i < tries.length && got.length < 3; i += 2) for (const q of await Promise.all(tries.slice(i, i + 2).map(([f, o]) => askRoute([a, { lon: a.lon + (dx * f - dy * o) / kx, lat: a.lat + (dy * f + dx * o) / ky }, b], false).catch(() => [])))) if (q[0] && got.length < 3) take(q[0]);
+  const use = r => { const u = {}; for (const s of r.steps) if (s.name) u[s.name] = (u[s.name] || 0) + s.d; return u; }, all = got.map(use); got.sort((p, q) => p === m ? -1 : q === m ? 1 : p.duration - q.duration);
+  return got.map(r => { const u = use(r), other = got.filter(g => g !== r).map(use), l = Object.entries(u).sort((p, q) => q[1] - p[1]), own = l.find(([n, d]) => d > r.distance * .07 && !other.some(o => o[n] > d * .5)) || l[0]; void all; const { near, ...o } = r; void near; return { ...o, via: own ? own[0] : '', key: r === m ? '' : '_' + (Math.abs(hashStr(r.coords.filter((_, i) => i % 4 === 0).map(c => c[0].toFixed(4) + c[1].toFixed(4)).join())) % 1e8).toString(36) }; }); };
 function thin(coords, tol) { // Douglas-Peucker, degrees
   const keep = new Set([0, coords.length - 1]), st = [[0, coords.length - 1]], cx = Math.cos(coords[0][1] * Math.PI / 180);
   while (st.length) { const [i, j] = st.pop(); let m = 0, k = -1; const A = coords[i], B = coords[j], dx = (B[0] - A[0]) * cx, dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1e-9;
@@ -180,10 +187,10 @@ const proj = (lat0, lon0) => { const kx = 111320 * Math.cos(lat0 * Math.PI / 180
 
 const inUS = p => p.lat > 24 && p.lat < 49.5 && p.lon > -125 && p.lon < -66.5;
 /* data = everything needed to rebuild the world offline */
-MR.download = async (a, b, say) => {
+MR.download = async (a, b, say, chosen) => {
   if (havKm(a, b) > MAX_KM) throw Error('That’s too far for one race. Pick two places within about 12 miles.');
   say('Asking for directions', .1);
-  const route = await fetchRoute(a, b);
+  const route = chosen || await fetchRoute(a, b);
   if (route.distance > MAX_KM * 1000) throw Error('That drive is over 12 miles. Pick somewhere closer.');
   if (route.distance < 150) throw Error('Those two places are right on top of each other. Pick somewhere a bit farther.');
   say('Downloading every street and building along the way. This can take a few seconds.', .3);
