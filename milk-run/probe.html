@@ -1,0 +1,17 @@
+<!DOCTYPE html><meta charset="utf-8"><title>probe</title><pre id="o" style="white-space:pre-wrap;font-size:11px">working</pre>
+<script src="three.min.js"></script><script src="world.js?v=p1"></script><script>
+(async()=>{const o=document.getElementById('o'),out={};try{
+const a={lat:42.9866,lon:-71.5065,name:'St A'},b={lat:42.9700,lon:-71.5083,name:'MB'};
+const t=(k,u)=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';const s=performance.now();i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');g.drawImage(i,0,0,8,8);out[k]='ok '+i.width+' '+Math.round(performance.now()-s)+'ms '+[...g.getImageData(3,3,1,1).data];}catch(e){out[k]='tainted'}r()};i.onerror=()=>{out[k]='fail '+Math.round(performance.now()-s);r()};i.src=u;});
+await t('naip','https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-7960200,5307850,-7959900,5308150&bboxSR=3857&imageSR=3857&size=768,768&format=jpg&f=image');
+await t('dem15','https://s3.amazonaws.com/elevation-tiles-prod/terrarium/15/9875/12025.png');
+const d=await MR.download(a,b,()=>{});const G=d.grid,kx=111320*Math.cos(G.lat0*Math.PI/180),X=p=>Math.round((p.lon-G.lon0)*kx),Z=p=>Math.round(-(p.lat-G.lat0)*110540);
+out.note=d.note;out.lat0=G.lat0;out.lon0=G.lon0;out.dist=d.route.distance;out.dur=d.route.duration;out.steps=d.route.steps.map(s=>[s.name,Math.round(s.d),s.type,s.mod]);
+const R=d.route.coords.map(c=>[X({lon:c[0]}),Z({lat:c[1]})]);out.route=R.map(p=>p.join()).join(' ');
+const E=R[R.length-1],near=(x,z,r)=>Math.hypot(x-E[0],z-E[1])<r;const roads=[],b2=[];let nb=0,nr=0;
+for(const e of d.osm){const t=e.tags;if(t.building){nb++;const g=e.geometry.slice(0,-1).map(p=>[X(p),Z(p)]);if(near(...g[0],520))b2.push((t.height||'')+':'+g.map(p=>p.join()).join(' '));}
+if(t.highway){nr++;const g=e.geometry.map(p=>[X(p),Z(p)]);if(t.highway!=='service'&&g.some(p=>near(...p,650)))roads.push(t.highway+'|'+(t.name||'')+'|'+g.map(p=>p.join()).join(' '));}}
+out.nb=nb;out.nr=nr;out.roads=roads;out.bld=b2.join(';');
+const h=[];for(let z=-700;z<=700;z+=100){const r=[];for(let x=-700;x<=700;x+=100){const i=Math.round((E[0]+x-G.x0)/G.cell),j=Math.round((E[1]+z-G.z0)/G.cell);r.push(Math.round(G.h[j*G.nx+i]))}h.push(r.join())}out.h=h.join(';');
+}catch(e){out.err=e.stack}o.textContent=JSON.stringify(out);document.title='done'})()
+</script>
