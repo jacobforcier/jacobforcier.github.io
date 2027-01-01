@@ -50,14 +50,14 @@
   <div id="clock"><strong id="time">0:00.0</strong><span id="delta"></span></div>
   <canvas id="mini" width="220" height="220"></canvas>
   <div id="street"></div>
-  <div id="speed"><strong id="mph">0</strong><span>mph</span></div>
+  <div id="speed"><strong id="mph">0</strong><span>mph</span><i id="bo"></i></div>
   <div id="big"></div>
   <div id="tools"><button id="bPause" aria-label="Pause">II</button><button id="bCam">View</button><button id="bReset">Reset</button></div>
-  <div id="touch"><div id="steer"><i id="knob"></i></div><div id="pedals"><button id="pDrift">Drift</button><button id="pBrake">Brake</button><button id="pGas">Gas</button></div></div>
+  <div id="touch"><div id="zone"></div><div id="steer"><i id="knob"></i></div><div id="pedals"><button id="pBoost"><span>Boost</span></button><button id="pBrake"><span>Brake</span></button><button id="pGas"><span>Gas</span></button></div></div>
 </div>
 
-<div id="pause" class="over" hidden><div class="panel"><h2>Paused</h2><button class="big" id="resume">Keep going</button><button id="restart">Start over</button><button id="mute">Sound: on</button><button id="quit">Back to the garage</button><p class="keys">Arrows or WASD to drive, Space to drift, R to reset, C for view</p></div></div>
+<div id="pause" class="over" hidden><div class="panel"><h2>Paused</h2><button class="big" id="resume">Keep going</button><button id="restart">Start over</button><button id="assist"></button><button id="mute">Sound: on</button><button id="quit">Back to the garage</button><p class="how"><b>Drift:</b> tap Brake while you’re turning fast, then hold the turn. Drifting and close passes fill your Boost.</p><p class="keys">Arrows or WASD to drive, Shift to boost, Space for the handbrake, R to reset, C for view</p></div></div>
 
 <div id="done" class="over" hidden><div id="receipt"></div><div class="after"><button class="big" id="again">Race again</button><button id="swap">Race the trip back</button><button id="quit2">Garage</button></div></div>
-<script src="three.min.js"></script><script src="world.js?v=9"></script><script src="game.js?v=9"></script>
+<script src="three.min.js"></script><script src="world.js?v=10"></script><script src="cars.js?v=10"></script><script src="game.js?v=10"></script>
 </body></html>
