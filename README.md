@@ -15,3 +15,7 @@ Home page for the games, served by GitHub Pages at https://jacobforcier.github.i
 - Odd Relatives lives in its own repo and is linked from here.
 
 Each game should save under its own name in browser storage (Overwinter uses `overwinter-`, Dial & Ink `dial-ink`, the van game `van`, Milk Run `milkrun-`, Dill Street `dill-`), because all games here share it.
+
+## Link previews
+
+The image shown when a link is texted comes from the `og:` tags just after `<title>` in each page, with images in `share/` (1200 by 630). Keep those tags when a game is rebuilt or replaced, and add both for a new game.
