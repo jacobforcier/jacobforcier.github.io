@@ -1,7 +1,0 @@
-<!DOCTYPE html><meta charset="utf-8"><title>probe</title><body style="margin:0;background:#000"><canvas id="c" width="896" height="896" style="display:block"></canvas><script>
-const [k,lat,lon]=location.hash.slice(1).split(','),H=20037508.342789,c=[lon*111319.4908,Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))*6378137],h=96/Math.cos(lat*Math.PI/180),a=[c[0]-h,c[1]-h],b=[c[0]+h,c[1]+h],g=document.getElementById('c').getContext('2d');
-const P='https://imagery.pasda.psu.edu/arcgis/rest/services/pasda/',q=`bbox=${[...a,...b]}&bboxSR=3857&imageSR=3857&size=896,896&format=jpg&f=image`;
-const im=u=>new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=u});
-(async()=>{if(k==='pa24'||k==='pa6')g.drawImage(await im(k==='pa24'?P+'NAIP2024/MapServer/export?'+q:P+'PEMAImagery2021_2023/MapServer/export?layers=show:0,1,2,3&'+q),0,0);
-else{const z=k==='ma'?19:16,t=2*H/2**z,B=k==='ma'?'https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer/tile/':'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/',s=896/(2*h);
-for(let i=Math.floor((a[0]+H)/t);i<=(b[0]+H)/t;i++)for(let j=Math.floor((H-b[1])/t);j<=(H-a[1])/t;j++)g.drawImage(await im(`${B}${z}/${j}/${i}`),(i*t-H-a[0])*s,(b[1]-H+j*t)*s,t*s+.6,t*s+.6)}document.title='DONE'})()</script>
