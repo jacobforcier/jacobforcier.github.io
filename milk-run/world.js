@@ -83,6 +83,45 @@ way[building](around:95,${L});out geom;
   } catch (e) { err = e; }
   throw err;
 }
+/* ---------- streets and buildings from OpenFreeMap vector tiles ---------- */
+function readTile(buf) { // just enough of the Mapbox Vector Tile format
+  const B = new Uint8Array(buf), V = new DataView(buf), td = new TextDecoder(), zz = n => (n >>> 1) ^ -(n & 1);
+  const vi = o => { let r = 0, m = 1, b; do { b = B[o.p++]; r += (b & 127) * m; m *= 128; } while (b & 128); return r; };
+  const each = (p, e, f) => { const o = { p }; while (o.p < e) { const k = vi(o), t = k & 7; let a, z; if (t === 0) a = vi(o); else if (t === 2) { const l = vi(o); a = o.p; z = o.p += l; } else { a = o.p; o.p += t === 1 ? 8 : 4; } f(k >>> 3, a, z); } };
+  const out = {};
+  each(0, B.length, (f, a, z) => { if (f !== 3) return; let name, ext = 4096; const keys = [], vals = [], fs = [];
+    each(a, z, (f, a, z) => { if (f === 1) name = td.decode(B.subarray(a, z)); else if (f === 2) fs.push([a, z]); else if (f === 3) keys.push(td.decode(B.subarray(a, z))); else if (f === 5) ext = a; else if (f === 4) each(a, z, (f, a, z) => vals.push(f === 1 ? td.decode(B.subarray(a, z)) : f === 2 ? V.getFloat32(a, true) : f === 3 ? V.getFloat64(a, true) : f === 6 ? (a % 2 ? -(a + 1) / 2 : a / 2) : f === 7 ? !!a : a)); });
+    out[name] = fs.map(([a, z]) => { const t = {}, g = []; let type = 0; each(a, z, (f, a, z) => { if (f === 3) type = a; else if (f === 2) { const o = { p: a }; while (o.p < z) { const k = keys[vi(o)]; t[k] = vals[vi(o)]; } } else if (f === 4) { const o = { p: a }; let x = 0, y = 0, c; while (o.p < z) { const h = vi(o), id = h & 7; for (let n = h >>> 3; n--;) { if (id === 7) { if (c) c.push(c[0].slice()); continue; } x += zz(vi(o)); y += zz(vi(o)); if (id === 1) g.push(c = []); c.push([x * 4096 / ext, y * 4096 / ext]); } } } }); return { t, g, type }; }); });
+  return out;
+}
+const clipSeg = (a, b) => { let t0 = 0, t1 = 1; const dx = b[0] - a[0], dy = b[1] - a[1]; for (const [p, q] of [[-dx, a[0]], [dx, 4096 - a[0]], [-dy, a[1]], [dy, 4096 - a[1]]]) { if (!p) { if (q < 0) return null; continue; } const r = q / p; if (p < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; } } return [[a[0] + dx * t0, a[1] + dy * t0], [a[0] + dx * t1, a[1] + dy * t1]]; };
+const POI = /^(shop|grocery|restaurant|fast_food|cafe|bank|fuel|pharmacy|bar|beer|school|college|library|place_of_worship|ice_cream|clothing_store|hospital|post|town_hall|fire_station|bakery|cinema|museum|alcohol_shop|stadium|car|lodging)$/;
+async function fetchTiles(coords) {
+  const url = (await getJSON('https://tiles.openfreemap.org/planet')).tiles[0], n = 16384, U = n * 4096, lat0 = coords[0][1] * Math.PI / 180, mpu = 40075016 * Math.cos(lat0) / U;
+  const gx = lon => (lon + 180) / 360 * U, gy = lat => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * U; }, ll = ([x, y]) => ({ lon: x / U * 360 - 180, lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / U))) * 180 / Math.PI });
+  const rt = [], pad = 240 / mpu, need = new Set(), HS = 300 / mpu, near = new Map();
+  for (let i = 0; i < coords.length; i++) { const q = [gx(coords[i][0]), gy(coords[i][1])], p = rt.length ? rt[rt.length - 1] : q, k = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) * mpu / 25); for (let j = 1; j <= Math.max(1, k); j++) rt.push([p[0] + (q[0] - p[0]) * j / Math.max(1, k), p[1] + (q[1] - p[1]) * j / Math.max(1, k)]); }
+  for (const q of rt) { for (const a of [-1, 1]) for (const b of [-1, 1]) need.add(Math.floor((q[0] + a * pad) / 4096) + '/' + Math.floor((q[1] + b * pad) / 4096)); const k = Math.floor(q[0] / HS) + ',' + Math.floor(q[1] / HS); near.has(k) ? near.get(k).push(q) : near.set(k, [q]); }
+  const dist = (x, y) => { let d = 1e9; const i = Math.floor(x / HS), j = Math.floor(y / HS); for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const q of near.get(a + ',' + b) || []) d = Math.min(d, (q[0] - x) ** 2 + (q[1] - y) ** 2); return Math.sqrt(d) * mpu; };
+  const list = [...need], out = [], names = [], lines = []; let id = 1;
+  const work = async () => { while (list.length) { const k = list.pop(), [tx, ty] = k.split('/').map(Number), res = await fetch(url.replace('{z}', 14).replace('{x}', tx).replace('{y}', ty)); if (res.status === 204 || res.status === 404) continue; if (!res.ok) throw Error('HTTP ' + res.status); const buf = await res.arrayBuffer(); if (!buf.byteLength) continue;
+    const L = readTile(buf), G = p => [p[0] + tx * 4096, p[1] + ty * 4096], ext = r => { let a = 0; for (let i = 0; i < r.length - 1; i++) a += r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; return a > 0; };
+    for (const f of L.transportation || []) { const c = f.t.class; if (f.type !== 2 || !/^(motorway|trunk|primary|secondary|tertiary|minor|service)$/.test(c) || f.t.brunnel === 'tunnel') continue;
+      for (const g of f.g) { let cur = null; const push = () => { if (cur && cur.length > 1 && cur.some(q => dist(...q) < 250)) lines.push({ c, t: f.t, p: cur }); cur = null; }; for (let i = 0; i < g.length - 1; i++) { const s = clipSeg(g[i], g[i + 1]); if (!s) { push(); continue; } const a = G(s[0]).map(Math.round), b = G(s[1]).map(Math.round); if (!cur) cur = [a]; if (b[0] !== a[0] || b[1] !== a[1]) cur.push(b); if (s[1][0] !== g[i + 1][0] || s[1][1] !== g[i + 1][1]) push(); } push(); } }
+    for (const f of L.transportation_name || []) if (f.type === 2 && (f.t.name || f.t.ref)) for (const g of f.g) for (let i = 0; i < g.length - 1; i++) { const a = G(g[i]), b = G(g[i + 1]); names.push({ x1: a[0], z1: a[1], x2: b[0], z2: b[1], n: f.t.name || f.t.ref }); }
+    for (const f of L.building || []) if (f.type === 3 && !f.t.hide_3d) for (const g of f.g) { if (g.length < 4 || !ext(g)) continue; let cx = 0, cy = 0; for (const q of g) { cx += q[0] / g.length; cy += q[1] / g.length; } if (cx < 0 || cy < 0 || cx >= 4096 || cy >= 4096 || dist(cx + tx * 4096, cy + ty * 4096) > 120) continue; const h = f.t.render_height; out.push({ type: 'way', id: id++, tags: { building: 'yes', ...(h > 6 ? { height: '' + h } : {}) }, geometry: g.map(q => ll(G(q))) }); }
+    for (const f of L.water || []) if (f.type === 3 && f.t.brunnel !== 'tunnel') out.push({ type: 'poly', tags: { natural: 'water' }, rings: f.g.map(g => g.map(q => ll(G(q)))) });
+    for (const f of [...(L.landcover || []), ...(L.landuse || [])]) { const c = f.t.class, tag = c === 'wood' ? { natural: 'wood' } : /^(grass|cemetery|pitch|playground|stadium)$/.test(c) ? { leisure: 'park' } : null; if (tag && f.type === 3) for (const g of f.g) if (g.length > 3 && ext(g)) out.push({ type: 'way', id: id++, tags: tag, geometry: g.map(q => ll(G(q))) }); }
+    for (const f of L.poi || []) if (f.type === 1 && f.t.name && POI.test(f.t.class)) { const q = G(f.g[0][0]); if (dist(...q) < 80) out.push({ type: 'node', id: id++, tags: { name: f.t.name, shop: f.t.class }, ...ll(q) }); }
+  } };
+  await Promise.all([1, 2, 3, 4].map(work)); // their terms allow at most 4 downloads at once
+  for (const l of lines) { const i = (l.p.length - 1) >> 1, mx = (l.p[i][0] + l.p[i + 1][0]) / 2, my = (l.p[i][1] + l.p[i + 1][1]) / 2, dx = l.p[i + 1][0] - l.p[i][0], dy = l.p[i + 1][1] - l.p[i][1], dl = Math.hypot(dx, dy) || 1; let best = '', bd = 7 / mpu; if (l.c !== 'service') for (const s of names) { if (Math.min(s.x1, s.x2) > mx + bd || Math.max(s.x1, s.x2) < mx - bd || Math.min(s.z1, s.z2) > my + bd || Math.max(s.z1, s.z2) < my - bd) continue; const par = Math.abs((s.x2 - s.x1) * dx + (s.z2 - s.z1) * dy) / dl / (Math.hypot(s.x2 - s.x1, s.z2 - s.z1) || 1); if (par < .8) continue; const d = segDist(mx, my, s).d; if (d < bd) { bd = d; best = s.n; } }
+    out.push({ type: 'way', id: id++, tags: { highway: (l.c === 'minor' ? 'residential' : l.c) + (l.t.ramp && l.c !== 'service' && l.c !== 'minor' ? '_link' : ''), name: best, ...(l.t.oneway ? { oneway: 'yes' } : {}), ...(l.t.brunnel === 'bridge' ? { bridge: 'yes' } : {}) }, nodes: l.p.map(q => q.join()), geometry: l.p.map(ll) }); }
+  if (!lines.length) throw Error('empty'); return out;
+}
+/* lights, stop signs and car parks are only in the slower server; nice to have */
+async function fetchExtras(coords) { let tol = .00012, l = thin(coords, tol); while (l.length > 110) l = thin(coords, tol *= 1.5); const L = l.map(c => c[1].toFixed(5) + ',' + c[0].toFixed(5)).join(',');
+  const j = await getJSON('https://overpass-api.de/api/interpreter', { method: 'POST', body: new URLSearchParams({ data: `[out:json][timeout:12];node[highway~"^(traffic_signals|stop)$"](around:25,${L});out;way[amenity=parking](around:90,${L});out geom;` }) }, 12000); return j.elements || []; }
 function loadImg(u) { return new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = u; }); }
 async function fetchHills(bb) { // returns sampler(lon,lat) -> metres
   const tx = (lon, n) => (lon + 180) / 360 * n, ty = (lat, n) => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n; };
@@ -107,9 +146,9 @@ MR.download = async (a, b, say) => {
   const route = await fetchRoute(a, b);
   if (route.distance > MAX_KM * 1000) throw Error('That drive is over 12 miles. Pick somewhere closer.');
   if (route.distance < 150) throw Error('Those two places are right on top of each other. Pick somewhere a bit farther.');
-  say('Downloading every street and building along the way. This can take half a minute.', .3);
+  say('Downloading every street and building along the way. This can take a few seconds.', .3);
   let osm, note = '', hillFail = false;
-  const osmP = fetchOSM(route.coords).catch(() => null);
+  const osmP = Promise.all([fetchTiles(route.coords), fetchExtras(route.coords).catch(() => [])]).then(([a, b]) => a.concat(b)).catch(e => { console.warn('tiles', e); return fetchOSM(route.coords); }).catch(() => null);
   const lons = route.coords.map(c => c[0]), lats = route.coords.map(c => c[1]), pad = .0075;
   const bb = [Math.min(...lons) - pad, Math.min(...lats) - pad, Math.max(...lons) + pad, Math.max(...lats) + pad];
   const hillP = fetchHills(bb).catch(() => { hillFail = true; return () => 0; });
@@ -213,6 +252,7 @@ MR.build = (data, cond) => {
   for (const e of data.osm) { const t = e.tags || {};
     if (e.type === 'node') { const o = { x: P.x(e.lon), z: P.z(e.lat), name: t.name }; if (t.highway === 'traffic_signals') sig.push(o); else if (t.highway === 'stop') stops.push(o); else if (t.name) pois.push(o); continue; }
     if (e.type === 'relation') { if (t.natural === 'water') area.water.push(joinRings((e.members || []).filter(m => m.geometry).map(m => pts(m.geometry)))); continue; }
+    if (e.type === 'poly') { area.water.push(e.rings.map(pts)); continue; }
     const p = pts(e.geometry); if (p.length < 2) continue;
     if (t.highway) { if (t.tunnel === 'yes' || t.area === 'yes') continue; const c = t.highway.replace('_link', ''), one = t.oneway === 'yes' || t.oneway === '-1' || c === 'motorway' || t.junction === 'roundabout', ln = parseInt(t.lanes) || 0;
       let w = WIDTH[c] || 7; if (ln) w = Math.max(w * (one ? .6 : 1), ln * 3.3 + 1); else if (one && c !== 'service') w = Math.max(5, w * .7);
