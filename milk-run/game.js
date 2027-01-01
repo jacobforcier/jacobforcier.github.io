@@ -77,7 +77,7 @@ const JOKES = ['Asking a satellite to look down', 'Counting every tree on your s
 let loadF = 0, jokeI = Math.random() * JOKES.length | 0, loadAt = 0, jokeAt = 0;
 const say = (t, f) => { if (t) $('loadMsg').textContent = t; loadF = f < .15 ? f : Math.max(loadF, f); $('bar').style.transform = `scaleX(${loadF})`; }, tick = () => new Promise(r => setTimeout(r, 40));
 MR.breathe = () => new Promise(r => requestAnimationFrame(() => setTimeout(r)));
-const openLoad = () => { post.free(); loadF = 0; loadAt = jokeAt = performance.now(); $('joke').textContent = JOKES[jokeI = (jokeI + 1) % JOKES.length] + '…'; $('slowMsg').hidden = true; $('load').hidden = false; };
+const openLoad = () => { post.free && post.free(); loadF = 0; loadAt = jokeAt = performance.now(); $('joke').textContent = JOKES[jokeI = (jokeI + 1) % JOKES.length] + '…'; $('slowMsg').hidden = true; $('load').hidden = false; };
 setInterval(() => { if ($('load').hidden) return; const n = performance.now(); if (n - jokeAt > 2300) { jokeAt = n; jokeI = (jokeI + 1 + (Math.random() * 4 | 0)) % JOKES.length; const j = $('joke'); j.textContent = JOKES[jokeI] + '…'; j.style.animation = 'none'; void j.offsetWidth; j.style.animation = ''; } $('slowMsg').hidden = n - loadAt < 22000; $('bar').style.transform = `scaleX(${Math.min(.97, loadF + .09 * (1 - Math.exp(-(n - loadAt) / 9000)))})`; }, 200);
 async function start(a, b, again) { initSound(); if (!again) try { sessionStorage.setItem('mr-load', JSON.stringify({ a, b, n: 0 })); } catch {} $('msg').textContent = ''; openLoad(); $('menu').hidden = true; mode = 'load';
   try { { id = rid(a, b); say('Opening your route', .05); data = await db.get(id);
