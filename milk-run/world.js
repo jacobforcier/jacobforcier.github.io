@@ -293,7 +293,7 @@ MR.build = (data, cond) => {
     if (!r.drive && !snow) { const J = junction(r), clear = q => J.every(j => Math.hypot(j[0] - q[0], j[1] - q[1]) > 9); const major = /motorway|trunk|primary|secondary|tertiary/.test(r.c);
       for (let i = 0; i < p.length - 1; i++) if (clear(p[i]) && clear(p[i + 1])) { if (!r.one && (major || r.c === 'unclassified')) for (const o of [-.16, .16]) ribbon(paint, p, N, o, .12, lift + .05, cY, yf, i, i + 1); if (major) for (const o of [-r.w / 2 + .5, r.w / 2 - .5]) ribbon(paint, p, N, o, .12, lift + .05, cW, yf, i, i + 1); } }
   }
-  const ground = (x, z, y) => { let b = terr(x, z) + .2; for (const d of decks.get(x, z)) { const q = segDist(x, z, d); if (q.d < d.w / 2 + .6) { const v = d.y1 + (d.y2 - d.y1) * q.t + .2; if (v > b && v < y + 1.6) b = v; } } return b; };
+  const ground = (x, z, y) => { let b = terr(x, z) + .2; for (const d of decks.get(x, z)) { const q = segDist(x, z, d); if (q.d < d.w / 2 + .6) { const v = d.y1 + (d.y2 - d.y1) * q.t + .2; if (v > b && v < y + .8) b = v; } } return b; };
 
   /* the race line, sampled every 4 m */
   const raw = data.route.coords.map(c => [P.x(c[0]), P.z(c[1])]), line = [], ST = 4; { let acc = 0; for (let i = 0; i < raw.length - 1; i++) { const a = raw[i], b = raw[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); while (acc < L) { line.push({ x: a[0] + (b[0] - a[0]) * acc / L, z: a[1] + (b[1] - a[1]) * acc / L }); acc += ST; } acc -= L; } const e = raw[raw.length - 1]; line.push({ x: e[0], z: e[1] }); }

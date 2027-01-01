@@ -154,7 +154,7 @@ function step(dt) {
   if (P.rec.length < P.t * 8) P.rec.push([+P.x.toFixed(1), +P.y.toFixed(1), +P.z.toFixed(1), +P.h.toFixed(2)]);
   const F = L[L.length - 1], left = (F.x - P.x) * F.dx + (F.z - P.z) * F.dz; if ((left < 1 && Math.hypot(F.x - P.x, F.z - P.z) < 16) && P.t > 3) finish();
 }
-function settle(dt) { const g = world.ground(P.x, P.z, P.y); if (P.y > g + .05) { P.vy -= 14 * dt; P.y += P.vy * dt; if (P.y <= g) { if (P.vy < -4) thud(3); P.y = g; P.vy = 0; } } else { const v = (g - P.y) / dt; P.y = g; P.vy = clamp(v * .6, -6, 5); } }
+function settle(dt) { const g = world.ground(P.x, P.z, P.y); if (P.y > g + .05) { P.vy -= 14 * dt; P.y += P.vy * dt; if (P.y <= g) { if (P.vy < -4) thud(3); P.y = g; P.vy = 0; } } else { const v = (g - P.y) / dt; P.y = g > P.y ? Math.min(g, P.y + dt * (4 + Math.abs(P.f || 0) * .5)) : g; P.vy = clamp(v * .6, -6, 5); } }
 let flT; const flash = t => { $('big').textContent = t; clearTimeout(flT); flT = setTimeout(() => { if (P.cd <= 0) $('big').textContent = ''; }, 1100); };
 
 /* ---------- drawing ---------- */
