@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Everybody in the Van</title>
+<meta name="claude:search" content="Everybody in the Van is a funny 3D cartoon physics game about getting a family out the door on time. Play a wobbly parent who finds shoes and coats, scoops up floppy kids and loads the family van before the clock runs out, or play a kid who hides, steals shoes and trips the parent to make them late. Third-person view of a bright cartoon house, ragdoll characters, touch and keyboard controls. A party-game prototype in the spirit of chaotic co-op games.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Nunito:wght@700;900&display=swap">
+<style>
+:root{--ink:#2b1a3d;--sun:#ffd23f;--red:#f0433a;--paper:#fffaf0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{color-scheme:light;background:#7ccbf0;color:var(--ink);font:700 16px/1.4 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+button{font:900 17px Nunito,system-ui,sans-serif;color:var(--ink);border:3px solid var(--ink);border-radius:18px;background:var(--sun);min-height:48px;padding:8px 18px;cursor:pointer;box-shadow:0 5px 0 var(--ink);touch-action:manipulation}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible{outline:4px solid #fff}
+h1,h2{font-family:Chango,"Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none}
+#top{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;align-items:flex-start}
+#clock{font:400 25px/1 Chango,sans-serif;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:9px 11px;font-variant-numeric:tabular-nums}
+#clock.hot{background:var(--red);color:#fff}
+#kids{display:flex;gap:5px;flex:1;flex-wrap:wrap}
+button.kid{pointer-events:auto;text-align:left;min-height:46px;box-shadow:none;font-family:inherit}@media(hover:hover) and (pointer:fine){#stick{display:none}}
+.kid{background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:3px 7px 4px;font-size:14px;line-height:1.2}
+.kid b{display:block}.kid i{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid var(--ink);margin-right:4px;vertical-align:-2px}
+.kid svg{width:19px;height:19px;opacity:.2;vertical-align:top}.kid svg.on{opacity:1}
+.sm{pointer-events:auto;min-height:44px;width:44px;padding:0;border-radius:14px;background:var(--paper);box-shadow:none;flex:none}
+.sm svg{width:22px;height:22px;vertical-align:middle}
+@media(max-width:560px){#top{flex-wrap:wrap}#clock{margin-right:auto}#kids{order:3;flex:1 0 100%}}
+#toast{position:absolute;top:126px;left:50%;transform:translateX(-50%);width:max-content;max-width:88vw;background:var(--ink);color:#fff;border-radius:14px;padding:8px 14px;text-align:center;transition:opacity .25s;opacity:0}
+.say,.edge{position:absolute;left:0;top:0;white-space:nowrap}
+.say{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:2px 10px;font-size:15px;opacity:0;transition:opacity .15s}
+.edge{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-weight:900;color:#fff;font-size:15px}
+#btns{position:absolute;right:16px;bottom:max(22px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;align-items:flex-end}
+#btns button{pointer-events:auto;touch-action:none;border-radius:30px}
+#toss{width:112px;height:64px;line-height:1.1;font-size:16px;padding:4px 8px;background:#ff8a5b}#tackle{width:112px;height:58px;font-size:16px;background:#f0433a;color:#fff}#toss:disabled,#tackle:disabled{opacity:.4}
+#grab{width:136px;height:88px;font-size:18px;line-height:1.12;padding:6px 10px}
+#stick{position:absolute;width:120px;height:120px;border-radius:50%;border:4px solid #fffa;background:#fff3;left:24px;bottom:34px}
+#knob{position:absolute;left:32px;top:32px;width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
+.screen{position:fixed;inset:0;overflow:auto;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;padding:20px 16px 26px}
+#title{justify-content:space-between;text-align:center}
+#title h1{font-size:clamp(42px,11.5vw,72px);color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;margin-top:2vh;transform:rotate(-3deg)}
+#menu{background:var(--paper);border:3px solid var(--ink);border-radius:24px;padding:14px;width:min(760px,100%)}
+#menu p{margin:0 0 10px}
+#who{display:flex;gap:6px;margin-bottom:10px}#who button{flex:1;padding:6px 2px;font-size:16px;box-shadow:none;background:#fff;border-bottom:7px solid var(--c,var(--ink))}#who button[aria-pressed=true]{background:#8fe0c0}
+#days small{display:block;font-size:13px;font-weight:700;margin-top:3px}
+#prog{position:absolute;left:0;top:0;width:120px;text-align:center;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:3px 8px 7px;font-size:14px}#prog i{display:block;height:9px;border-radius:5px;background:linear-gradient(90deg,#3aa655 calc(var(--p,0)*100%),#d9d2e0 0)}
+#vig{position:absolute;inset:0;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 90px 10px #f0433acc}#vig.hid{box-shadow:inset 0 0 150px 60px #150c20d0}
+.kid svg.bad{fill:#e8590c;opacity:1}
+#pause{background:#2b1a3dcc;justify-content:center;gap:12px}#pause h2{color:#fff;font-size:38px;margin-bottom:8px}#pause button{width:220px}
+#notes .cost{list-style:none;margin-left:-20px;font-weight:900}#notes .x{color:#c22c24}
+.row{display:flex;gap:8px;margin-bottom:10px}.row button{flex:1;box-shadow:none;background:#fff}.row button[aria-pressed=true]{background:#8fe0c0}
+#days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;touch-action:pan-x;padding-bottom:4px}#days button{flex:1 0 128px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;gap:6px;text-align:left;line-height:1.15;padding:10px 12px;box-shadow:none;background:#fff}#days button.next{background:var(--sun)}
+#end{background:#2b1a3dcc;justify-content:safe center}
+#pol{background:#fff;padding:12px 12px 16px;width:min(440px,100%);transform:rotate(-1.5deg);box-shadow:0 14px 0 #0004}
+#pol img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+#pol h2{font-size:26px;margin:12px 0 6px}#pol ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+.stars svg{width:34px;height:34px}
+#end .row{width:min(440px,100%);margin:24px 0 0}#end .row button{background:var(--sun);box-shadow:0 5px 0 #150c20}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+@media(max-height:520px){#title{padding:8px 16px 10px}#title h1{font-size:34px;margin:0}#title br{display:none}#menu{padding:10px}#menu p{display:none}#toast{top:76px}#btns{flex-direction:row}#pol{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(720px,100%)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+ <div id="top"><div id="clock">2:00</div><div id="kids"></div>
+ <button class="sm" id="mute" aria-label="Sound on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="wave" d="M17 8c2 2 2 6 0 8"/></svg></button>
+ <button class="sm" id="quit" aria-label="Pause"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg></button></div>
+ <div id="vig"></div><div id="tags"></div><div id="prog" hidden><span></span><i></i></div><div id="toast" role="status"></div>
+ <div id="stick"><div id="knob"></div></div>
+ <div id="btns"><button id="tackle">Tackle</button><button id="toss">Toss</button><button id="grab">Grab</button></div>
+</div>
+<div id="title" class="screen"><h1>Everybody <br>in the Van</h1>
+ <div id="menu"><p id="blurb">Find their shoes and coats. Catch the kids. Stuff the van.</p>
+ <div id="who" role="group" aria-label="Who do you want to be?"><button data-r="mom">Mom</button><button data-r="dad">Dad</button><button data-r="0" style="--c:#f0433a">Pip</button><button data-r="1" style="--c:#3aa655">Olive</button><button data-r="2" style="--c:#2f7de1">Gus</button></div>
+ <div id="days">Loading the van…</div></div></div>
+<div id="end" class="screen" hidden><div id="pol"><img id="shot" alt="Family photo of the packed van"><div><h2 id="verdict"></h2><div class="stars" id="stars"></div><ul id="notes"></ul></div></div>
+ <div class="row"><button id="again">Try again</button><button id="next">Next morning</button></div></div>
+<div id="pause" class="screen" hidden><h2>Paused</h2><button id="resume">Keep going</button><button id="redo">Start over</button><button id="home">All mornings</button></div>
+<div id="flash"></div>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body></html>

@@ -9,10 +9,11 @@
 @font-face{font-family:Chango;src:url(assets/chango.woff2);font-display:swap}
 @font-face{font-family:Caprasimo;src:url(assets/caprasimo.woff2);font-display:swap}
 @font-face{font-family:Alfa;src:url(assets/alfa.woff2);font-display:swap}
+@font-face{font-family:Federo;src:url(assets/federo.woff2);font-display:swap}
 @font-face{font-family:Figtree;src:url(assets/figtree.woff2);font-weight:300 900;font-display:swap}
 *{box-sizing:border-box;margin:0}
 body{min-height:100vh;background:#7b1e2e;color:#ffe9cd;font:16px/1.4 Figtree,system-ui,sans-serif}
-main{max-width:900px;margin:auto;padding:max(36px,env(safe-area-inset-top)) 0 48px}
+main{max-width:1100px;margin:auto;padding:max(36px,env(safe-area-inset-top)) 0 48px}
 header{padding:0 20px 36px}
 h1{font:400 clamp(38px,11.5vw,76px)/.98 Chango,system-ui,sans-serif;max-width:8em}
 header p{margin-top:12px;font-size:18px}
@@ -20,7 +21,7 @@ header p{margin-top:12px;font-size:18px}
 ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:40px}
 li{display:flex;flex-direction:column}
 a{display:block;color:inherit;text-decoration:none;flex:1}
-.box{position:relative;display:block;width:80%;margin:0 auto;aspect-ratio:4/5;overflow:hidden;transition:transform .18s;box-shadow:inset 7px 0 0 #0003,inset 8px 0 0 #fff5,8px 0 14px -4px #0007}
+.box{position:relative;display:block;width:80%;margin:0 auto;aspect-ratio:4/5;overflow:hidden;container-type:inline-size;transition:transform .18s;box-shadow:inset 7px 0 0 #0003,inset 8px 0 0 #fff5,8px 0 14px -4px #0007}
 a:active .box{transform:translateY(-10px)}
 @media (hover:hover){a:hover .box{transform:translateY(-10px)}}
 a:focus-visible{outline:3px solid #ffe9cd;outline-offset:-3px}
@@ -29,15 +30,19 @@ a:focus-visible{outline:3px solid #ffe9cd;outline-offset:-3px}
 .plank{display:block;height:16px;background:#e2b273;border-bottom:5px solid #a8713a;position:relative;box-shadow:0 10px 14px -6px #0006}
 .tag{display:block;padding:16px 14px 0 10%;font-size:15px}
 .tag strong{display:block;font-size:17px}
-.ow b{top:7%;font-family:Caprasimo,serif;font-size:clamp(15px,5.5vw,33px);color:#2b1a06}
+.ow b{top:7%;font-family:Caprasimo,serif;font-size:14cqw;color:#2b1a06}
 .or{background:#ffc91f}
-.or b{top:7%;font-family:Alfa,serif;font-size:clamp(16px,5.6vw,38px);color:#1e1420}
+.or b{top:7%;font-family:Alfa,serif;font-size:14.5cqw;color:#1e1420}
 .or svg{position:absolute;left:calc(50% + 3px);transform:translateX(-50%);bottom:5%;height:59%}
-@media (min-width:900px){ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:900px){ul{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.di b{bottom:9%;font-family:Federo,serif;font-size:17cqw;color:#f2f0e6}
+.va b{top:5%;font-family:Chango,sans-serif;font-size:12cqw;color:#fff;-webkit-text-stroke:1.9cqw #2b1a3d;paint-order:stroke fill}
 @media (prefers-reduced-motion:reduce){.box{transition:none}}
 </style></head><body><main>
 <header><h1>Jake’s Game Shelf</h1><p>Homemade games. Tap a box to play.</p></header>
 <ul>
 <li><a href="overwinter/"><span class="box ow"><b aria-hidden="true">Overwinter</b><img src="assets/overwinter.jpg" alt=""></span><span class="plank"></span><span class="tag"><strong>Overwinter</strong>Keep a beehive alive through a New Hampshire winter. One player.</span></a></li>
 <li><a href="/Odd-relatives/"><span class="box or"><b aria-hidden="true">Odd Relatives</b><svg viewBox="6 6 52 72" aria-hidden="true"><path d="M20 44l-8 32 10-5 7 7 4-30zM44 44l8 32-10-5-7 7-4-30z" fill="#d04a14"/><g fill="#c42a12"><circle cx="49.0" cy="32.0" r="6.5"/><circle cx="46.7" cy="40.5" r="6.5"/><circle cx="40.5" cy="46.7" r="6.5"/><circle cx="32.0" cy="49.0" r="6.5"/><circle cx="23.5" cy="46.7" r="6.5"/><circle cx="17.3" cy="40.5" r="6.5"/><circle cx="15.0" cy="32.0" r="6.5"/><circle cx="17.3" cy="23.5" r="6.5"/><circle cx="23.5" cy="17.3" r="6.5"/><circle cx="32.0" cy="15.0" r="6.5"/><circle cx="40.5" cy="17.3" r="6.5"/><circle cx="46.7" cy="23.5" r="6.5"/><circle cx="32" cy="32" r="19"/></g><circle cx="32" cy="32" r="15.5" fill="#fffdf6"/><polygon points="32.0,21.5 34.7,28.8 42.5,29.1 36.4,33.9 38.5,41.4 32.0,37.1 25.5,41.4 27.6,33.9 21.5,29.1 29.3,28.8" fill="#c42a12"/></svg></span><span class="plank"></span><span class="tag"><strong>Odd Relatives</strong>Bet play chips on your own family. Grown-ups, with a join code.</span></a></li>
+<li><a href="dial-and-ink/"><span class="box di"><b aria-hidden="true">Dial &amp; Ink</b><img src="assets/dial-and-ink.jpg" alt=""></span><span class="plank"></span><span class="tag"><strong>Dial &amp; Ink</strong>Run, jump and freeze time as a wind-up watch. One player.</span></a></li>
+<li><a href="van/"><span class="box va"><b aria-hidden="true">Everybody<br>in the Van</b><img src="assets/van.jpg" alt=""></span><span class="plank"></span><span class="tag"><strong>Everybody in the Van</strong>Dress the kids and load the van before you’re late. One player.</span></a></li>
 </ul></main></body></html>
