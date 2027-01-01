@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Overwinter</title>
+<meta name="claude:search" content="Overwinter is a beekeeping strategy game set in New Hampshire. The player starts with one hive in half-month turns, balances honey, varroa mites, swarming and winter food, then carries on year after year, splitting hives to grow a yard of up to six, treats disease, breeds queens, plants a homestead, sells honey, comb and candles, with two mini-games: finding the queen on a frame and reading a waggle dance. It shows an illustrated bee yard that changes with the seasons. A turn-based survival and resource management simulation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--p:#cbb2ee;--ink:#2a1440;--card:#efe5ff;--cink:#2a1440;--go:#4a1f78;--goi:#fff;--hot:#a3122a}
+:root[data-s=summer]{--p:#ffc22e;--ink:#33200a;--card:#fff0bd;--cink:#33200a;--go:#33200a;--goi:#ffd35c;--hot:#a3122a}
+:root[data-s=fall]{--p:#c7421a;--ink:#fff6ea;--card:#ffe6cf;--cink:#431405;--go:#431405;--goi:#ffd9b0;--hot:#a3122a}
+:root[data-s=winter]{color-scheme:dark;--p:#17345f;--ink:#f0f6ff;--card:#dfeafa;--cink:#10264a;--go:#ffc22e;--goi:#33200a;--hot:#a3122a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--p);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;transition:background .8s}
+h1,h2,h3{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:12px;touch-action:manipulation}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.big{background:var(--go);color:var(--goi);font-weight:700;padding:12px 20px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100%;display:grid;grid-template-rows:minmax(150px,37%) minmax(0,1fr)}
+#yard{position:relative;overflow:hidden;background:#8ec9ee}
+#sc{position:absolute;inset:0;width:100%;height:100%;display:block}
+#top{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px 10px 16px;gap:8px;color:#1c1026}
+#top h2{font-size:23px}#top p{font-size:14px;font-weight:500}
+#top[data-n="1"]{color:#fff}
+#top .r{display:flex;gap:6px;flex:none}
+#top button{background:#ffffffe0;color:#1c1026;padding:0 12px;font-size:14px;font-weight:700}
+#panel{display:flex;flex-direction:column;min-height:0}
+#yr{display:flex;gap:2px;padding:0 16px;margin-top:-5px;position:relative}
+#yr i{flex:1;height:9px;border-radius:3px;background:var(--card);opacity:.4}#yr i.d{opacity:1}#yr i.n{opacity:1;height:15px;margin-top:-3px;background:var(--hot);outline:2px solid var(--card)}
+#mid{overflow-y:auto;flex:1;padding:10px 16px 14px;display:grid;gap:10px;align-content:start}
+#clue{font-size:16px;font-weight:500}
+#g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#g div{border-top:3px solid currentColor;padding-top:5px}
+#g b{display:block;font:400 23px/1.05 Caprasimo,Georgia,serif;white-space:nowrap}
+#g span{display:block;font-size:13px;line-height:1.25}
+#need{height:12px;border-radius:6px;background:color-mix(in srgb,var(--ink) 22%,transparent);position:relative}
+#need i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:6px;transition:width .6s}
+#need u{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink);border-radius:2px;box-shadow:0 0 0 2px var(--p)}
+#needt{font-size:13px;margin-top:5px;display:flex;justify-content:space-between;gap:10px}
+#tabs{display:flex;gap:4px;margin-inline:-4px}
+#hv{min-height:50px;display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:3px 16px}#hv button{flex:none;display:flex;align-items:center;gap:7px;background:color-mix(in srgb,var(--ink) 14%,transparent);padding:0 13px;font-weight:700;font-size:15px}#hv u{text-decoration:none;background:var(--hot);color:#fff;border-radius:99px;width:20px;height:20px;line-height:20px;text-align:center;font-size:14px}#hv i{width:15px;height:15px;border-radius:4px;border:2px solid currentColor}
+#hv [aria-pressed=true],#ev [aria-pressed=true]{background:var(--ink);color:var(--p)}
+#ev{display:flex;gap:4px;background:color-mix(in srgb,var(--ink) 14%,transparent);border-radius:14px;padding:3px}#ev button{flex:1;background:none;font-weight:700;font-size:15px;border-radius:11px}
+#hrs b{font-size:14px;white-space:nowrap}
+#tabs button{flex:1 1 auto;background:none;font-weight:700;font-size:14px;padding:0 5px}
+#tabs button[aria-selected=true]{background:var(--ink);color:var(--p)}
+#acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
+.a{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;background:var(--card);color:var(--cink);padding:10px 14px;align-items:center}
+.a b{font-size:16px}.a span{grid-column:1;font-size:14px;line-height:1.3}.a em{grid-row:1/3;grid-column:2;font-style:normal;font-weight:700;font-size:14px;text-align:right;white-space:nowrap}
+.a:disabled{background:color-mix(in srgb,var(--card) 45%,var(--p));cursor:default;color:var(--cink)}
+.a:disabled em{white-space:normal;max-width:110px}
+:root[data-s=fall] .a:disabled,:root[data-s=winter] .a:disabled{background:color-mix(in srgb,var(--card) 72%,var(--p))}
+.a:not(:disabled):active{transform:translateY(2px)}
+#foot{display:flex;gap:12px;align-items:center;padding:10px 16px max(12px,env(safe-area-inset-bottom,0px));border-top:2px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+#foot .big{flex:1}
+#money{font:400 22px/1 Caprasimo,Georgia,serif}
+#shop{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;background:var(--card);color:var(--cink);padding:6px 12px;min-width:92px}#shop small{font-size:13px;font-weight:700}
+#hrs{justify-content:center;display:flex;gap:4px;margin-top:5px}
+#hrs i{width:19px;height:21px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--ink);opacity:.22}#hrs i.on{opacity:1}
+@media(min-width:900px){#app{grid-template:minmax(0,1fr)/minmax(0,1fr) 440px}#panel{padding-top:16px}#top h2{font-size:42px}#top p{font-size:16px}#yr{margin-top:0}}
+</style>
+<main id="app">
+ <section id="yard" aria-label="The bee yard"><canvas id="sc" aria-hidden="true"></canvas>
+  <div id="top"><div><h2 id="when">Early May</h2><p id="wx"></p></div><div class="r"><button id="bn">Notebook</button><button id="bs" aria-pressed="false">Sound</button></div></div></section>
+ <section id="panel" aria-label="Your hive">
+  <div id="yr" aria-hidden="true"></div>
+  <div id="mid">
+   <div id="hv" role="group" aria-label="Choose a hive" hidden></div>
+   <p id="clue" aria-live="polite"></p>
+   <div id="g"></div>
+   <div id="ndw"><div id="need"><i></i><u></u></div><p id="needt"><span></span><span></span></p></div>
+   <div id="tabs" role="tablist"></div>
+   <div id="ev" role="group" aria-label="Work on" hidden></div>
+   <div id="acts"></div>
+  </div>
+  <div id="foot"><div><button id="shop" aria-label="Open the farm stand"><span id="money"></span><small>Farm stand</small></button><div id="hrs" role="img"></div></div><button class="big" id="go">Let two weeks pass</button></div>
+ </section>
+</main>
+<style>
+#ov{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;z-index:5;background:#0c061433}
+#sh{width:min(100%,560px);max-height:88%;overflow-y:auto;background:var(--card);color:var(--cink);border-radius:22px 22px 0 0;padding:22px 20px max(20px,env(safe-area-inset-bottom,0px));display:grid;gap:12px;animation:up .28s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(min-width:900px){#ov{align-items:center}#sh{border-radius:22px}}
+#sh h2{font-size:29px}#sh .bs{display:grid;gap:8px;margin-top:4px}
+#sh .bs button{background:var(--cink);color:var(--card);font-weight:700;padding:12px 16px}
+#sh .bs button+button{background:none;color:var(--cink);box-shadow:inset 0 0 0 2px var(--cink)}
+.row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid color-mix(in srgb,var(--cink) 25%,transparent);padding:7px 0}.row b{text-align:right}
+.edna{background:color-mix(in srgb,var(--cink) 10%,transparent);border-radius:14px;padding:12px 14px}
+.edna b{display:block}
+#sh .gd{align-items:center}.gd small{font-size:13px}.gd strong{color:var(--hot)}.gd span{font-size:15px;line-height:1.35}.gd button{background:var(--cink);color:var(--card);font-weight:700;padding:0 14px;flex:none}.gd i{font-size:14px;text-align:right}
+#sl{display:grid;gap:6px}.su{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;min-height:54px;text-align:left;background:#fff9e6;color:#33200a;box-shadow:inset 0 0 0 2px #33200a44}.su i{position:absolute;inset:0 auto 0 0;background:#ffc22e}.su b,.su span{position:relative}.su span{font-size:14px}.su[aria-pressed=true]{outline:4px solid var(--cink);outline-offset:-1px}.su[aria-pressed=true] b::after{content:'  Taking'}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;height:22px;accent-color:var(--cink)}#sh .bs button:disabled{opacity:.45}
+#nm{display:block;width:100%;font:inherit;font-size:18px;padding:10px 12px;margin-top:4px;border:2px solid var(--cink);border-radius:12px;background:#fff;color:#1c1026}
+.pt{display:flex;gap:10px;flex-wrap:wrap}.pt button{width:46px;height:46px;border:3px solid var(--cink)}.pt button[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--cink)}
+.chs{display:flex;flex-wrap:wrap;gap:6px}.chs button{padding:0 13px;font-weight:700;font-size:14px;background:color-mix(in srgb,var(--cink) 12%,transparent)}.chs button[aria-pressed=true]{background:var(--cink);color:var(--card)}
+#sh canvas,#sh svg{display:block;width:100%;border-radius:12px}
+.lg{font-size:13px}
+#ti{position:fixed;inset:0;z-index:4;overflow-y:auto;color:#33200a}
+#ti .sp{height:max(230px,46vh);padding:20px 20px 0}
+#ti h1{font-size:clamp(52px,14vw,104px);color:#33200a}
+#ti .sp p{font-size:18px;font-weight:500;max-width:21em;margin-top:6px}
+#ti .f{background:#ffc22e;padding:18px 20px 32px;min-height:58vh}
+#ti .in{max-width:860px;margin:auto;display:grid;gap:18px}
+#ti h3{font-size:21px;margin-bottom:8px}
+.op{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}
+.op button{background:#fff0bd;text-align:left;padding:11px 14px}.op b{display:block}.op span{font-size:14px;line-height:1.3;display:block}
+.op button[aria-pressed=true]{background:#33200a;color:#ffe08a}
+#pt{display:flex;gap:10px;flex-wrap:wrap}#pt button{width:48px;height:48px;border:3px solid #33200a}#pt button[aria-pressed=true]{box-shadow:0 0 0 3px #ffc22e,0 0 0 6px #33200a}
+#ti .big{background:#a3122a;color:#fff;font-size:18px;min-height:54px}#ti .gh{background:none;box-shadow:inset 0 0 0 2px #33200a;font-weight:700;padding:0 18px;min-height:54px}
+#ti .st{display:grid;gap:8px}
+#rb{display:flex;flex-wrap:wrap;gap:6px}#rb li{list-style:none;background:#33200a;color:#ffe08a;border-radius:99px;padding:5px 13px;font-size:14px;font-weight:500}#rb li.no{background:none;box-shadow:inset 0 0 0 1.5px #33200a;color:#33200a}
+#mg{position:fixed;inset:0;z-index:6;background:#3b2108;color:#ffe9b8;display:flex;flex-direction:column}
+#mg header{padding:12px 16px 8px;display:flex;justify-content:space-between;gap:12px;align-items:center}#mg h2{font-size:24px}#mg p{font-size:15px}
+#mg canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
+#mg .bar{height:8px;background:#ffffff2b;margin:0 16px 8px;border-radius:4px}#mg .bar i{display:block;height:100%;background:#ffc22e;border-radius:4px}
+#mg footer{padding:10px 16px max(14px,env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;justify-content:space-between}
+#mg button{background:#ffc22e;color:#33200a;font-weight:700;padding:0 18px;flex:none}
+</style>
+<div id="ti" hidden><div class="sp"><h1>Overwinter</h1><p>Start with one hive. Get it through a New Hampshire winter, then grow a yard.</p></div>
+ <div class="f"><div class="in">
+  <div class="st"><button class="big" id="cont" hidden></button><button class="big" id="start">Start in May</button></div>
+  <div><h3>Your bees</h3><div class="op" id="os"></div></div>
+  <div><h3>Your year</h3><div class="op" id="oy"></div></div>
+  <div><h3>Hive paint</h3><div id="pt"></div></div>
+  <div><h3>Ribbons</h3><p id="best" style="margin-bottom:8px"></p><ul id="rb" style="padding:0;margin:0"></ul></div>
+ </div></div></div>
+<div id="ov" hidden><div id="sh" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div id="mg" hidden role="dialog" aria-modal="true"><header><div><h2 id="mt"></h2><p id="ms"></p></div></header><div class="bar"><i></i></div><canvas id="mc"></canvas><footer><p id="mf" aria-live="polite"></p><button id="mx">Close up</button></footer></div>
+<script>
+// ---------- Overwinter: the colony simulation (no drawing in here) ----------
+// Units: adults and brood in thousands of bees, honey in pounds, one turn = half a month.
+const T=[
+ //name, season, high °F, nectar flow, laying rate, adult death rate, bloom, flower colour
+ ['Early May','spring',64,15,.8,.36,'Dandelion','#ffd23f'],
+ ['Late May','spring',70,27,1,.36,'Apple blossom','#ffe3ec'],
+ ['Early June','summer',75,36,1,.38,'Black locust','#fffbe8'],
+ ['Late June','summer',79,41,1,.38,'White clover','#f6f3ff'],
+ ['Early July','summer',82,37,.9,.38,'Basswood','#fff2a8'],
+ ['Late July','summer',83,11,.75,.38,'Little in bloom',''],
+ ['Early August','summer',82,5,.65,.37,'Little in bloom',''],
+ ['Late August','summer',79,17,.65,.35,'First goldenrod','#f2b705'],
+ ['Early September','fall',75,40,.55,.31,'Goldenrod','#f2b705'],
+ ['Late September','fall',69,25,.4,.25,'Aster','#b58bea'],
+ ['Early October','fall',62,9,.22,.25,'Last asters','#b58bea'],
+ ['Late October','fall',55,0,.08,.18,'Hard frost',''],
+ ['Early November','fall',49,0,0,.1,'Bare fields',''],
+ ['Late November','winter',43,0,0,.05,'Nothing',''],
+ ['Early December','winter',37,0,0,.05,'Nothing',''],
+ ['Late December','winter',34,0,0,.05,'Nothing',''],
+ ['Early January','winter',31,0,0,.055,'Nothing',''],
+ ['Late January','winter',31,0,.03,.06,'Nothing',''],
+ ['Early February','winter',33,0,.07,.07,'Nothing',''],
+ ['Late February','winter',37,0,.14,.09,'Nothing',''],
+ ['Early March','winter',42,0,.24,.12,'Skunk cabbage',''],
+ ['Late March','spring',48,2,.38,.17,'Pussy willow','#e9e4d8'],
+ ['Early April','spring',54,7,.55,.2,'Red maple','#d8432f'],
+ ['Late April','spring',60,13,.75,.24,'Red maple, first dandelion','#ffd23f'],
+].map(a=>({name:a[0],season:a[1],hi:a[2],flow:a[3],lay:a[4],die:a[5],bloom:a[6],col:a[7]}));
+T[24]=T[23]; // the moment after the last turn still needs a season
+const EAT=[0,0,0,0,0,0,0,0,0,0,0,3.4,3.6,3.8,4,4.2,4.8,5.2,6,7,8,8,7,6];
+const STOCKS={
+ italian:{name:'Italian',line:'Big, gentle, hungry. The most honey and the biggest winter grocery bill.',q:1.06,flow:1.12,eat:1.16,swarm:.9,mite:1,sting:.6},
+ carniolan:{name:'Carniolan',line:'Thrifty in winter and quick in spring. They love to swarm.',q:1,flow:1,eat:.84,swarm:1.4,mite:1,sting:.7},
+ survivor:{name:'Northern survivor',line:'Mites grow slower on them. Less honey, and short tempers.',q:.94,flow:.9,eat:.93,swarm:1.05,mite:.9,sting:1.5},
+};
+// mite, eat, cold: multipliers. wx: worst weather and its range. drift: mites arriving from outside in fall.
+// fail: chance per turn that a queen quietly fails. more: hours for each extra hive. luck: how much a treatment can underperform.
+const YEARS={
+ kind:{name:'Kind year',line:'Mild winter, forgiving mites. A good place to learn',eat:.86,mite:.95,cold:.5,cash:245,wx:[.6,.65],drift:60,fail:0,more:2,luck:.05,dead:0},
+ real:{name:'Usual year',line:'Queens fail, treatments fall short, rain ruins good plans',eat:1.04,mite:1,cold:1.1,cash:200,wx:[.48,.76],drift:100,fail:.018,more:1.5,luck:.16,dead:.1},
+ hard:{name:'Old-time winter',line:'Deep cold, bold bears, mites pouring in from next door',eat:1.12,mite:1.02,cold:1.5,cash:185,wx:[.43,.78],drift:130,fail:.028,more:1.25,luck:.2,dead:.2},
+ master:{name:'Master beekeeper',line:'An old-time winter with no advice, no warnings and no winter target',eat:1.17,mite:1.04,cold:1.7,cash:170,wx:[.4,.8],drift:160,fail:.035,more:1,luck:.24,dead:.25,quiet:1},
+};
+const TIERS=['kind','real','hard','master'];
+const PRICE=9, NEED=75;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function rnd(S){S.r=(S.r+0x6D2B79F5)|0;let t=Math.imul(S.r^S.r>>>15,1|S.r);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+// The yard (Y) owns the money, the clock and the shed. Each hive owns its bees. hiveOf() lets one hive read and write both.
+const SHARED=new Set(['r','seed','year','yr','t','cash','pantry','harvested','harvYr','light','dark','fence','time','log','stat','seen','wx','over','dance','shed','spare','frames','sold','flavor','points','res','amz','queens','qr','wax','comb','candles','bare','soldx','spores','proj','years']);
+const hiveOf=(Y,h)=>new Proxy(h,{get:(o,k)=>SHARED.has(k)?Y[k]:o[k],set:(o,k,v)=>{SHARED.has(k)?Y[k]=v:o[k]=v;return true}});
+const NAMES=['Goldie','Pearl','Hazel','Mabel','Flora','Juniper','Dot','Winnie','Opal','Clover','Maple','Beatrice'];
+const COLORS=['#f3cf63','#7fb9d8','#a8322a','#b9a0dc','#8fae86','#f4f1e6'];
+const FLAV=[
+ {name:'An ordinary year',say:'Nothing odd in the almanac.',flow:()=>1,eat:1},
+ {name:'A wet spring',say:'The almanac says a wet spring. Expect thin honey until July.',flow:t=>t<4?.72:1,eat:1},
+ {name:'A dry summer',say:'They are calling for drought. Basswood and clover may give you very little.',flow:t=>t>=3&&t<=7?.62:1,eat:1},
+ {name:'A big goldenrod year',say:'The goldenrod stands are thick this year. Keep supers ready for September.',flow:t=>t>=7&&t<=9?1.4:1,eat:1},
+ {name:'A long winter',say:'The woolly bears are nearly all black. Put away an extra 15 pounds per hive.',flow:()=>1,eat:1.14},
+];
+// Every queen passes on her own mix. 1 is average; under 1 on mites means mites grow slower.
+const blood=Y=>({mite:+(1+(rnd(Y)-.5)*.2).toFixed(3),honey:+(1+(rnd(Y)-.5)*.2).toFixed(3),eat:+(1+(rnd(Y)-.5)*.14).toFixed(3)});
+const daughter=(Y,g)=>{const o={};for(const k in g)o[k]=+clamp(g[k]+(1-g[k])*.07+(rnd(Y)-.5)*.18,.68,1.32).toFixed(3);return o};
+const extras=()=>({res:.05,amz:-1,queens:[],qr:null,wax:0,comb:0,candles:0,bare:0,soldx:{},spores:0,proj:{},years:[]});
+// Homestead projects: bought once, kept for good, and drawn in the yard.
+const PROJ={
+ meadow:{name:'Plant a pollinator meadow',$:140,h:2,when:t=>t<=2||t>=8&&t<=10,say:'Coneflower, borage and bee balm bloom through the July and August dearth',done:'You raked in five pounds of seed. It will bloom next summer, and every summer after.'},
+ bass:{name:'Plant basswood trees',$:110,h:2,when:t=>t<=2||t>=8&&t<=11,say:'Nothing for three years, then a much bigger July flow for good',done:'Two saplings, each as tall as you are. Plant trees early in life, Edna says.'},
+ wind:{name:'Plant a spruce windbreak',$:90,h:2,when:t=>t<=2||t>=7&&t<=11,say:'Less cold and damp for every hive, every winter',done:'A row of spruces now stands between the hives and the northwest wind.'},
+ shop:{name:'Set up a woodshop',$:160,h:1,when:()=>true,say:'Build your own boxes. Hives, deeps and supers cost about half',done:'Table saw, dado blade, a stack of pine. The barn smells wonderful.'},
+ ext:{name:'Build a honey house',$:320,h:1,when:()=>true,say:'With a real extractor. Harvesting takes no hours, and wet honey loses half as much',done:'A stainless extractor, a drying fan and a floor you can hose down.'},
+ cam:{name:'Buy a thermal camera',$:130,h:0,when:()=>true,say:'See the winter cluster through the wall without opening anything',done:'Point it at the hive on a cold day and the cluster glows like a coal.'},
+};
+const canBuild=(Y,k)=>{const o=PROJ[k];return Y.proj[k]?null:!o.when(Y.t)?'Wrong season to plant':Y.time<o.h?'Needs '+o.h+' hours':Y.cash<o.$?'Costs $'+o.$:true};
+function build(Y,k){Y.time-=PROJ[k].h;Y.cash-=PROJ[k].$;Y.proj[k]=Y.yr}
+const grown=(Y,k,n=0)=>Y.proj[k]&&Y.yr-Y.proj[k]>=n;
+// What the land offers this turn, before weather
+const bloomFlow=Y=>T[Y.t].flow*FLAV[Y.flavor].flow(Y.t)+(grown(Y,'meadow',1)?[0,0,0,2,3,8,9,5][Y.t]||0:0)+(grown(Y,'bass',3)&&(Y.t===3||Y.t===4)?[6,15][Y.t-3]:0);
+const needLeft=Y=>Y.t<11?NEED:Math.round(EAT.slice(Y.t).reduce((a,b)=>a+b,0)*1.05*YEARS[Y.year].eat*FLAV[Y.flavor].eat);
+const MAXH=6,KIT=80,NUC=165;
+function newHive(Y,o={}){const used=Y.hives.map(h=>h.name),n=NAMES.find(x=>!used.includes(x))||'Hive '+(Y.hives.length+1),pc=o.paint||COLORS.find(c=>!Y.hives.some(h=>h.paint===c))||COLORS[Y.hives.length%6];
+ const h={id:++Y.ids,name:n,paint:pc,stock:'italian',adults:11,brood:7,mites:130,virus:0,stores:16,sup:0,supers:0,deeps:1,queen:{on:true,q:.96*STOCKS[o.stock||'italian'].q,marked:false,raising:0,age:0},urge:8,cells:0,reducer:false,guard:false,wrap:false,strap:false,own:{},treated:-9,patty:0,known:{},hist:[],blame:{mites:0,hunger:0,cold:0,queen:0,bear:0,foul:0},dead:false,afb:0,undrawn:0,gen:blood(Y),...o};h.paint=pc;Y.hives.push(h);note(hiveOf(Y,h));return h}
+const rollWx=Y=>{Y.wx=[];for(let i=0;i<24;i++)Y.wx.push(+(YEARS[Y.year].wx[0]+rnd(Y)*YEARS[Y.year].wx[1]).toFixed(2))};
+function newGame(stock,year,seed,paint){
+ const Y={v:2,r:seed|0,seed,year,yr:1,t:0,cash:YEARS[year].cash,pantry:0,harvested:0,harvYr:0,light:0,dark:0,fence:false,time:3,log:[],stat:{swarms:0,treats:0,washes:0,queens:0,dances:0,feeds:0,bear:0,fair:0},seen:{},over:null,wx:[],dance:0,shed:0,spare:0,frames:0,sold:0,flavor:0,points:0,...extras(),hives:[],ids:0,sel:1};
+ rollWx(Y);newHive(Y,{stock,paint});return Y}
+function fill(Y){for(const[k,v]of Object.entries(extras()))Y[k]??=v;for(const h of Y.hives){h.afb??=0;h.undrawn??=0;h.gen??={mite:1,honey:1,eat:1};h.blame.foul??=0}return Y}
+function migrate(d){if(!d)return null;if(d.v===2)return fill(d);if(d.v!==1||d.over)return null; // a one-year game saved before yards existed
+ const Y={v:2,yr:1,harvYr:d.harvested,spare:0,frames:0,sold:0,flavor:0,points:0,hives:[],ids:1,sel:1},h={id:1,name:'Goldie',own:{},dead:false};for(const k in d)if(k!=='v')(SHARED.has(k)?Y:h)[k]=d[k];h.queen.age=0;for(const k of['wrap','guard','reducer'])if(h[k])h.own[k]=1;Y.hives.push(h);return fill(Y)}
+const living=Y=>Y.hives.filter(h=>!h.dead);
+const pct=S=>S.adults>.1?S.mites/(S.adults*1000)*100:0;
+const room=S=>S.deeps*27+S.supers*9;
+const crowd=S=>S.adults/room(S);
+const deepCap=S=>S.deeps===1?42:95;
+const supCap=S=>S.supers*30;
+const honey=S=>S.stores+S.sup;
+const say=(S,m)=>{S.log.push({y:S.yr,t:S.t,h:S.name,m});if(S.log.length>260)S.log.splice(0,60)};
+const note=S=>S.hist.push({t:S.t,a:+S.adults.toFixed(1),b:+S.brood.toFixed(1),h:Math.round(honey(S)),m:+pct(S).toFixed(1)});
+const hours=(t,n=1,y='kind')=>{const m=YEARS[y].more*Math.max(0,n-1);return t>=12&&t<=20?2+Math.round(m/2):3+Math.round(m)};
+const wxName=(S,t=S.t)=>{const w=S.wx[t],h=T[t].hi;return h<45?(w<.8?'Bitter cold':w<1.05?'Seasonable cold':'A mild spell'):w<.75?'Cold and rainy':w<.95?'Mixed skies':w<1.1?'Fair':'Warm and sunny'};
+function takeFood(S,n){let a=Math.min(S.stores,n);S.stores-=a;n-=a;a=Math.min(S.sup,n);S.sup-=a;return n-a}
+function stow(S,n){if(S.undrawn>0&&S.supers){const u=Math.min(n,8*S.undrawn);n-=u;S.undrawn=Math.max(0,S.undrawn-u/8)} // bare frames cost nectar to rebuild
+  // nectar goes to supers and brood boxes alike; returns what would not fit
+ let up=Math.min(n*(S.supers?(S.stores<20?.35:.68):0),supCap(S)-S.sup);S.sup+=up;let r=n-up;
+ let d=Math.min(r,deepCap(S)-S.stores);S.stores+=d;r-=d;up=Math.min(r,supCap(S)-S.sup);S.sup+=up;return r-up}
+function wound(S,k,frac){const l=S.adults*frac;S.adults-=l;S.blame[k]+=l;return l}
+
+// One half-month passes for one hive.
+function stepHive(S,crowded){
+ const c=T[S.t],st=STOCKS[S.stock],yr=YEARS[S.year],w=S.wx[S.t],cold=c.hi<52,rep={t:S.t,lines:[],h0:honey(S),a0:S.adults};
+ // queen
+ if(S.queen.raising>0){S.queen.raising--;if(!S.queen.raising){if(rnd(S)<.8&&c.hi>58){S.queen={on:true,q:(.86+rnd(S)*.2)*st.q,marked:false,raising:0,age:0};S.gen=daughter(S,S.gen)}else S.blame.queen+=3}}
+ else if(!S.queen.on&&S.t<10&&S.brood>2&&!S.noEggs)S.queen.raising=2;
+ S.noEggs=false;
+ if(S.queen.on&&S.t>=1&&S.t<=9&&rnd(S)<yr.fail*(1+.5*(S.queen.age||0))){S.queen.q=.3;S.queen.failing=1}
+ if(S.queen.on&&S.queen.q<.74&&S.t>=2&&S.t<=6&&rnd(S)<.2){S.queen={on:true,q:(.9+rnd(S)*.15)*st.q,marked:false,raising:0,age:0};S.gen=daughter(S,S.gen);say(S,'The bees quietly replaced their old queen.')}
+ // laying
+ const lay=S.queen.on?c.lay*22*S.queen.q*(c.season==='spring'||c.season==='summer'?.85+.15*w:1)*(S.patty?1.25:1):0;
+ const nest=S.deeps*13.5-Math.max(0,S.stores-deepCap(S)*.72)*.25;
+ const newBrood=Math.max(0,Math.min(lay,S.adults*(cold?.5:1.05),nest));
+ // mites and the viruses they carry
+ const p0=pct(S),active=clamp((S.brood+newBrood)/12,0,1);
+ S.mites*=active>.04?1+(.46*yr.mite*st.mite*S.gen.mite-.02)*active**.35*(S.queen.on?1:.4):.94;
+ if(S.t>=7&&S.t<=9)S.mites+=yr.drift*(.4+1.2*rnd(S)); // drift from collapsing hives nearby
+ S.virus=S.virus*.62+.38*clamp((p0-2.2)/8,0,1.5);
+ // births and deaths
+ if(S.afb&&S.brood>1)S.afb=Math.min(1,S.afb+.09);
+ const well=S.brood*(1-.5*clamp(S.virus,0,1.2)),born=well*(1-.8*S.afb);S.blame.mites+=S.brood-well;S.blame.foul+=well-born;
+ const vd=S.virus*(cold?.3:.16);S.blame.mites+=S.adults*vd;
+ let die=c.die+vd;
+ if(cold){const lee=S.proj.wind?.6:1,damp=S.wrap?0:.02*yr.cold*lee,thin=lee*clamp((9-S.adults)/9,0,1)*.13*yr.cold*(S.wrap?.55:1)*(w<.8?1.4:1);die+=damp+thin;S.blame.cold+=S.adults*(damp+thin)}
+ if(!S.queen.on)S.blame.queen+=S.adults*c.die*.5;
+ S.adults=S.adults*(1-clamp(die,0,.9))+born;S.brood=newBrood;
+ S.mites*=1-clamp(die*.25,0,.3);
+ // food
+ const forage=Math.max(0,S.adults-6)*.78/30,hv=S.virus>.3?.85:1;
+ let nectar=bloomFlow(S)*(1-.03*crowded)*w*forage*st.flow*S.gen.honey*hv*(1+S.dance);
+ const eat=((S.t>=11?EAT[S.t]*(.55+S.adults/32):S.adults*.2+S.brood*.16))*yr.eat*(S.t>10?FLAV[S.flavor].eat:1)*st.eat*S.gen.eat*(cold&&S.wrap?.86:1)*(cold&&w<.8?1.12:1);
+ const net=nectar-eat;let lost=0;
+ if(net>=0)lost=stow(S,net);else{const short=takeFood(S,-net);if(short>.2){const f=clamp(short/eat,.1,1)*(cold?.75:.4);wound(S,'hunger',f);S.brood*=.4;rep.lines.push('They ran out of food. Bees starved.')}}
+ rep.nectar=nectar;rep.lost=lost;rep.dance=S.dance;
+ if(lost>3)rep.lines.push('No room left: about '+Math.round(lost)+' lb of nectar had nowhere to go.');
+ if(S.sup>supCap(S))S.sup=supCap(S);
+ // swarm urge
+ const cr=crowd(S);
+ if(S.t<=5&&S.queen.on){S.urge+=(Math.max(-8,(cr-.45)*80)+(lost>3?12:0)+(S.t<5?14:-14))*st.swarm*(1+.15*(S.queen.age||0));S.urge=clamp(S.urge,0,130)}else S.urge*=.3;
+ if(S.queen.raising)S.cells=3;else S.cells=S.urge>=55?2+Math.floor((S.urge-55)/14):0;
+ // the end of a colony, or half of one leaving
+ let swarm=false;
+ if(S.adults<1.6||(S.t>=12&&S.t<20&&S.adults<2.2)){S.dead=true;S.diedAt=S.t}
+ else if(S.urge>=62&&S.t<=5&&S.queen.on&&rnd(S)<(S.urge-45)/62){S.lostBees=S.adults*.55;S.lostQ={...S.queen};S.lostG=S.gen;S.adults*=.45;S.stores*=.72;S.mites*=.62;S.queen={on:false,q:0,marked:false,raising:2,age:0};S.urge=0;S.cells=3;S.stat.swarms++;swarm=true}
+ rep.a1=S.adults;rep.h1=honey(S);S.patty=0;
+ return{rep,swarm}}
+// The whole yard. Returns one report per hive, and events as {id, h}.
+function step(Y){
+ const live=living(Y),reps=[],ev=[];
+ for(const h of live){const S=hiveOf(Y,h),o=stepHive(S,live.length-1);reps.push({h,...o.rep});if(o.swarm)ev.push({id:'swarm',h})}
+ // a collapsing hive hands its mites to the neighbors
+ if(Y.t>=5&&Y.t<=11)for(const h of live)if(h.dead||pct(h)>14)for(const g of live)if(g!==h&&!g.dead)g.mites+=70;
+ for(const h of Y.hives)if(h.dead&&h.stores>0&&T[Y.t].hi>58&&Y.t-(h.diedAt??0)>1){h.stores=0;h.moths=1}
+ const now=living(Y),notes=[];
+ foulStep(Y,now);
+ if(Y.qr&&Y.t+1>=Y.qr.due){const n=1+Math.round((Y.wx[Y.t]-.5)*2.2*rnd(Y)+rnd(Y)*1.2);for(let i=0;i<n;i++)Y.queens.push({q:(.92+rnd(Y)*.14)*STOCKS[Y.qr.stock].q,gen:daughter(Y,Y.qr.gen),stock:Y.qr.stock,from:Y.qr.from});notes.push(`${n} of ${Y.qr.from}'s daughter${n>1?'s':''} came back mated and ready to use.`);Y.qr=null}
+ if(Y.t===9&&Y.queens.length){notes.push('Spare queens cannot live through winter on their own. The last of them went to a neighbor.');Y.queens=[]}
+ if(now.length&&!ev.length){const h=now[rnd(Y)*now.length|0],e=pick(hiveOf(Y,h));if(e)ev.push({id:e,h})}
+ Y.dance=0;Y.sold=0;Y.soldx={};Y.t++;Y.time=hours(Math.min(Y.t,23),now.length,Y.year);
+ for(const h of now)note(hiveOf(Y,h));
+ settle(Y);return{reps,ev,notes}}
+// American foulbrood: silent at first, then it spreads by drifting bees, shared frames and robbed-out hives.
+function foulStep(Y,now){
+ if(Y.yr>=2&&Y.t>=1&&Y.t<=8&&!Y.seen.foul&&now.length&&rnd(Y)<.024){Y.seen.foul=1;now[rnd(Y)*now.length|0].afb||=.06}
+ if(Y.t<=10)for(const h of Y.hives)if(h.afb>.25||h.dead&&h.afb)for(const g of now)if(g!==h&&!g.afb&&rnd(Y)<(h.dead?.16:.07))g.afb=.06}
+const foulKnown=Y=>living(Y).some(h=>h.known.foul);
+function burn(Y,h){Y.hives=Y.hives.filter(x=>x!==h);Y.stat.foul=1;Y.sel=(living(Y)[0]||Y.hives[0]||{}).id;settle(Y)}
+function shake(Y,S){Y.time--;Y.cash-=KIT;Object.assign(S,{adults:S.adults*.8,brood:0,stores:14,sup:0,supers:0,undrawn:0,deeps:1,urge:0,cells:0,afb:rnd(Y)<.88?0:.06,mites:S.mites*.45});S.known.foul=false;S.known.sick=null;S.stat.foul=1}
+function settle(Y){for(const h of living(Y))if(h.adults<1.5){h.dead=true;h.diedAt=Y.t}if(!living(Y).length)Y.over='dead';else if(Y.t>=24)Y.over='year'}
+// how: 'keep' saves everything, 'scorch' saves only the wooden boxes, 'burn' saves nothing
+function clearOut(Y,h,how=h.afb>.1&&h.dead?'scorch':'keep'){let got=0;if(how==='keep'){got=Math.round(h.stores+h.sup);Y.frames=Math.min(120,Y.frames+got);Y.shed+=h.supers;if(h.dead)Y.wax+=h.deeps*.5;if(h.afb)Y.spores=1}if(how!=='burn')Y.spare+=h.deeps;Y.hives=Y.hives.filter(x=>x!==h);if(Y.sel===h.id)Y.sel=(living(Y)[0]||Y.hives[0]||{}).id;return got}
+function nextYear(Y){
+ Y.years.push({y:Y.yr,n:living(Y).length,lost:Y.hives.length-living(Y).length,lb:Math.round(Y.harvYr),f:Y.flavor});
+ for(const h of Y.hives.slice())if(h.dead)clearOut(Y,h);
+ Y.yr++;Y.t=0;Y.over=null;Y.harvYr=0;Y.light=0;Y.dark=0;Y.seen={};Y.dance=0;Y.sold=0;Y.soldx={};Y.queens=[];Y.qr=null;Y.res=Math.max(.05,Y.res-.05);Y.spores=Y.spores&&rnd(Y)<.6?1:0;Y.stat={...Y.stat,swarms:0,treats:0,bear:0,nucs:0};rollWx(Y);
+ let f;do f=rnd(Y)*FLAV.length|0;while(f===Y.flavor&&f);Y.flavor=f;
+ for(const h of Y.hives){h.queen.age=(h.queen.age||0)+1;h.queen.q*=.9;Object.assign(h,{treated:-9,treatedThymol:-9,droned:-9,wrap:false,guard:false,reducer:false,known:{},hist:[],urge:10,cells:0,virus:h.virus*.5,blame:{mites:0,hunger:0,cold:0,queen:0,bear:0,foul:0}});note(hiveOf(Y,h))}
+ Y.time=hours(0,living(Y).length,Y.year);Y.sel=Y.hives[0]?.id}
+
+function pick(S){const t=S.t,y=YEARS[S.year],R=()=>rnd(S),go=(id,p)=>{if(S.seen[id])return false;if(R()<p){S.seen[id]=1;return true}return false};
+ if((t<=1||(t>=7&&t<=10)||t>=22)&&go('bear',t<=1?.22:.3+.1*y.cold))return'bear';
+ if((t===11||t===12)&&!S.guard&&go('mouse',.6))return'mouse';
+ if(t===9&&S.harvested>=5&&go('fair',1))return'fair';
+ if(t>=16&&t<=19&&go('storm',.45))return'storm';
+ if(t===17&&go('thaw',.6))return'thaw';
+ if(t>=6&&t<=8&&go('robbers',S.reducer?.25:.5))return'robbers';
+ if(t===1&&S.yr>=2&&go('orchard',.75))return'orchard';
+ if((t===2||t===3)&&go('spray',.4))return'spray';
+ if((t===3||t===4)&&go('kids',.45))return'kids';
+ if((t===4||t===5)&&go('skunk',.5))return'skunk';
+ if(t===7&&go('gale',.45))return'gale';
+ if(t===15&&S.pantry>=5&&go('market',.8))return'market';
+ if(t===21&&go('false',.6))return'false';
+ if(S.yr>=2&&t>=3&&t<=5&&go('inspector',.3))return'inspector';
+ return null}
+const lose=(S,k,n)=>{n=Math.min(S.adults*.6,n);S.adults-=n;S.blame[k]+=n;return n};
+const EVENTS={
+ swarm:S=>({title:'They swarmed',fx:'swarm',text:`Half the colony poured out with the old queen and is hanging in the maple, about ${Math.round(S.lostBees)} thousand bees. The bees left behind are raising a new queen, which takes about a month.`,
+  ch:[...(S.kit===false?[]:[[`Catch them and keep them (${S.kitCost?'$'+S.kitCost:'use a spare box'})`,S=>{if(rnd(S)<.65){S.grow({adults:S.lostBees,brood:0,mites:S.mites*.55,stores:4,queen:{...S.lostQ,raising:0},gen:S.lostG,afb:S.afb,stock:S.stock,urge:0},S.kitCost);return'One firm shake and they dropped into the box. You have a new hive. They have almost no food, so feed them.'}lose(S,'queen',.4);return'You shook the branch, missed the box and took four stings. They left for a hollow tree.'}]]),['Catch them for Edna ($90)',S=>{if(rnd(S)<.65){S.cash+=90;return'They dropped into the box like a wet towel. Edna gave you $90 for the new colony.'}lose(S,'queen',.4);return'You shook the branch, missed the box and took four stings. They left for a hollow tree.'}],['Watch them go',S=>'They lifted off in a roaring cloud and crossed the ridge. It was a beautiful thing to lose.']]}),
+ bear:S=>S.fence&&rnd(S)>=YEARS[S.year].dead?({title:'A bear tested the fence',fx:'bear',text:'It put its nose on the wire at two in the morning. You heard the yelp from bed. Nothing in the bee yard was touched.',ch:[['Good fence',S=>'The fence paid for itself.']]})
+  :({title:'Black bear in the bee yard',fx:'bear',text:'It is two in the morning and something large is leaning on your hive. It wants the brood as much as the honey, and '+(S.fence?'the fence battery is dead.':'there is no fence.'),
+  ch:[['Bang pots from the porch',S=>{S.stat.bear++;if(rnd(S)<.5){lose(S,'bear',S.adults*.12);S.stores*=.85;return'It dropped a frame and ambled off. You put the hive back together by headlamp. It will remember this yard.'}return maul(S)}],['Stay inside',S=>{S.stat.bear++;return maul(S)}]]}),
+ mouse:S=>({title:'A mouse moved in',fx:'',text:'With no guard on the entrance, a mouse slipped in and built a nest in the bottom box. It chewed comb and fouled some honey.',ch:[['Evict it',S=>{takeFood(S,9);lose(S,'cold',S.adults*.1);return'You pulled out a fist-sized nest of grass and chewed wax. About 9 lb of honey was ruined.'}]]}),
+ fair:S=>({title:'Honey show at the fair',fx:'',text:'Judges hold each jar to the light, looking for clarity, clean flavor and a dry, tidy lid. Which honey do you enter?',
+  ch:[['Light early-summer honey',S=>fair(S,S.light,'locust and clover')],['Dark goldenrod honey',S=>fair(S,S.dark,'goldenrod')]]}),
+ storm:S=>({title:"Nor'easter",fx:'snow',text:'Two feet of snow, then the wind. The hive is buried past the entrance and the bees need air.',ch:[['Snowshoe out and dig',S=>{S.time=Math.max(0,S.time-1);return'You cleared the entrance and put your ear to the box. A low, steady hum. It cost you an hour of the next turn.'}],['Leave it buried',S=>{if(rnd(S)<.5){lose(S,'cold',S.adults*.16);return'Dead bees clogged the entrance under the drift. The cluster got damp and shrank.'}return'The snow turned out to be good insulation. You got away with it.'}]]}),
+ thaw:S=>({title:'January thaw',fx:'thaw',text:'It is 48 degrees and still. Thousands of bees burst out for their first bathroom break in two months. The snow by the hive is dotted yellow.',ch:[['Stand well back',S=>{S.virus*=.8;S.adults*=1.0;return'A cleansing flight. They went back in healthier than they came out.'}]]}),
+ robbers:S=>{const g=S.reducer;return{title:'Yellowjackets at the door',fx:'wasps',text:g?'Wasps are working the entrance, but it is narrow and the guards are holding it.':'Nothing is blooming and everything is hungry. Wasps and robber bees are streaming through the wide-open entrance.',
+  ch:g?[['Leave the guards to it',S=>{lose(S,'cold',.6);return'They lost a few hundred guards and no honey.'}]]:[['Stuff the entrance with grass',S=>{takeFood(S,5);lose(S,'hunger',1.5);return'Old trick, and it worked. You lost about 5 lb of honey before it slowed down.'}],['Hope it stops',S=>{takeFood(S,14);lose(S,'hunger',3.5);return'By evening they had taken about 14 lb of honey and killed a few thousand bees.'}]]}},
+ spray:S=>({title:'The orchard is spraying',fx:'',text:'The orchard down the road plans to spray tomorrow morning, when your bees will be all over the clover between the rows.',ch:[['Ask them to spray at dusk',S=>{if(rnd(S)<.75)return'They were glad you called. Dusk it is, after the bees are home.';lose(S,'bear',2.5);return'They tried, but the wind picked up and they had to start early. You lost a couple of thousand foragers.'}],['Shut the hive for the day',S=>{takeFood(S,3);S.urge+=8;return'Hot, loud and cross inside, but everyone lived. They ate about 3 lb and are feeling cramped.'}]]}),
+ kids:S=>({title:'The school wants to visit',fx:'',text:'Twenty-two third graders would like to see a bee yard. It would use an hour of your next turn.',ch:[['Bring them over',S=>{S.time=Math.max(0,S.time-1);S.cash+=40;S.stat.kids=1;return'One child asked if the queen has a crown. The school sent $40 and a stack of drawings.'}],['Not this year',S=>'You mailed them a piece of honeycomb instead.']]}),
+ skunk:S=>({title:'Something scratches at night',fx:'',text:'The grass by the entrance is torn up and the landing board is muddy. A skunk is knocking on the door and eating whoever answers.',ch:[['Lay down carpet tack strips ($8)',S=>{if(S.cash<8){lose(S,'bear',2.5);return'You were short on cash. It kept coming back for two weeks.'}S.cash-=8;lose(S,'bear',.5);return'One visit on the tacks and it went back to digging grubs.'}],['Let it eat',S=>{lose(S,'bear',3);return'It ate a few thousand bees over two weeks, and the colony turned mean.'}]]}),
+ gale:S=>({title:'Hurricane remnants',fx:'gale',text:'What is left of a hurricane is coming up the Connecticut River. Gusts to 60.',ch:[['Strap the hive down ($12)',S=>{if(S.cash<12)return gust(S);S.cash-=12;S.strap=true;return'The apple tree lost a limb. The hive never moved.'}],['Trust the rock on the lid',S=>gust(S)]]}),
+ market:S=>({title:'Holiday market',fx:'',text:`The town hall market has an open table, and people want local honey for gifts. You have ${Math.round(S.pantry)} lb in the pantry.`,ch:[['Sell half at $14 a pound',S=>{const n=Math.floor(S.pantry/2);S.pantry-=n;S.cash+=n*14;return`Sold out by eleven: ${n} lb for $${n*14}.`}],['Keep it all',S=>'Everyone in the family gets honey.']]}),
+  orchard:S=>{const l=S.all().filter(h=>h.adults>=20),send=k=>S=>{const g=l.slice(0,k),bad=rnd(S)<.18;for(const h of g){h.adults*=bad?.84:.95;h.urge+=6;if(bad)h.blame.bear+=h.adults*.12}S.cash+=g.length*65;S.stat.orchard=(S.stat.orchard||0)+g.length;return`${g.map(h=>h.name).join(', ')} spent ten days under the apple trees and came home. You were paid $${g.length*65}.`+(bad?' Someone sprayed fungicide on a windy day, though, and you lost a good many foragers.':' The grower says it is the best fruit set in years.')};
+  return{title:'The orchard needs bees',fx:'',text:l.length?`Apple trees need bees to set fruit, and the grower pays $65 for each strong hive. You have ${l.length} big enough. Moving hives is hard on them, and orchards spray.`:'The grower pays $65 for each strong hive at bloom, but none of yours is big enough this year. They need about 20 thousand bees.',ch:l.length?[...(l.length>1?[[`Send all ${l.length} (+$${l.length*65})`,send(l.length)]]:[]),[`Send ${l[0].name}${l.length>1?' only':''} (+$65)`,send(1)],['Keep them home',S=>'You told them maybe next year.']]:[['Maybe next year',S=>'They wrote your number on the barn wall.']]}},
+ inspector:S=>({title:'The state bee inspector',fx:'',text:'A state truck in the driveway. The inspector is checking registered yards for foulbrood, and yours is on the list.',ch:[['Walk the yard together',S=>{const bad=S.all().filter(h=>h.afb>.05);for(const h of bad){h.known.sick=1;h.known.foul=true}return bad.length?`Every frame came out into the light. A matchstick pulled a long brown thread from ${bad.map(h=>h.name).join(' and ')}: American foulbrood. You need to deal with it now, from the Look tab.`:'Every frame came out into the light. No disease anywhere, and a note in the file that says "well kept".'}]]}),
+ false:S=>({title:'False spring',fx:'',text:'Three warm days, then sleet. The queen has started laying in earnest, and brood eats more than a resting cluster does. This is when most hungry hives die.',ch:[['Check the scale',S=>`The hive holds ${Math.round(honey(S))} lb of honey. ${honey(S)<14?'That is thin. Give them sugar now.':'That should carry them to dandelions.'}`]]}),
+};
+function maul(S){lose(S,'bear',S.adults*.38);S.brood*=.5;S.stores*=.45;S.sup*=.3;if(S.supers>1)S.supers--;S.sup=Math.min(S.sup,supCap(S));if(S.queen.on&&rnd(S)<.15){S.queen={on:false,q:0,marked:false,raising:0}}return'Boxes on their sides, frames in the grass, half the honey gone. You rebuilt what you could by flashlight.'}
+function gust(S){if(rnd(S)<.5)return'It rocked, and the rock held.';lose(S,'cold',S.adults*.14);takeFood(S,8);return'The lid blew into the next field and rain ran through the hive until morning.'}
+function fair(S,n,k){if(n<3)return`You had almost no ${k} honey to choose from, and the judge could tell. No ribbon this time.`;const r=rnd(S)+(n>25?.2:0);if(r>.55){S.stat.fair=1;S.cash+=50;return`Blue ribbon. The judge wrote "true ${k}, beautifully clear" on the card. $50 and a year of bragging.`}if(r>.25){S.cash+=20;return'Second place and $20, behind a man who has entered since 1971.'}return'A bubble in the jar and a fingerprint on the lid. No ribbon this time.'}
+
+// ---------- What the beekeeper can do ----------
+const fedKey=S=>S.yr*24+S.t;
+const treat=(S,k)=>{k*=1-YEARS[S.year].luck*rnd(S);S.mites*=1-k;S.treated=S.t;S.stat.treats++;};
+const A=[
+ {id:'inspect',tab:'look',name:'Open the hive',h:1,d:'Find the queen, look for queen cells',when:S=>T[S.t].hi>=54||'Too cold to open'},
+ {id:'wash',tab:'look',name:'Mite wash',h:1,d:'Count mites on 300 bees. The only way to know',when:S=>T[S.t].hi>=50||'Too cold to sample',do:S=>{const p=pct(S)/100;let n=0;for(let i=0;i<300;i++)if(rnd(S)<p)n++;S.adults-=.3;S.known.mites=n/3;S.known.mt=S.t;S.stat.washes++;return{wash:n}}},
+ {id:'rope',tab:'look',name:'Matchstick test',h:1,d:'Sunken caps can be mites or foulbrood. This tells you which',when:S=>!S.known.sick||S.known.foul?null:T[S.t].hi>=50||'Too cold to open',do:S=>{const y=S.afb>=.1;S.known.foul=y;S.known.sick=y?1:null;return{msg:y?'You pushed a matchstick into a sunken cell and drew it out slowly. A brown thread stretched an inch before it broke. It is American foulbrood, and it will spread. Deal with it from the Look tab.':'The matchstick came out wet but clean, with no thread. This is not foulbrood. Sick brood like this usually means mites, so do a wash.'}}},
+ {id:'dance',tab:'look',name:'Read a waggle dance',h:1,d:'Decode it for a bigger nectar haul',when:S=>T[S.t].flow<7?null:S.dance?'Already done':true},
+ {id:'listen',tab:'look',name:'Ear to the hive',h:0,d:'Free. A guess at the cluster',when:S=>T[S.t].hi>=54?null:true,do:S=>{const a=S.adults,h=honey(S);S.known.adults=Math.round(a/4)*4||2;S.known.at=S.t;return{msg:(a>14?'A deep, even hum, strong from wall to wall.':a>8?'A steady hum about the size of a basketball.':a>4?'A thin hum, no bigger than a softball. This is a small cluster.':'You have to hold your breath to hear them.')+' '+(h<12?'It comes from right under the lid. They have eaten their way to the top.':h<28?'It comes from the upper box. They are climbing through their food.':'It comes from low down, with honey still above them.')+(!S.queen.on?' There is an unsettled edge to it, more moan than hum.':'')}}},
+ {id:'thermal',tab:'look',name:'Thermal camera',h:0,d:'Free. See the cluster through the wall',when:S=>!S.proj.cam||T[S.t].hi>=52?null:true},
+ {id:'deep',tab:'boxes',name:'Add a second deep',h:1,$:S=>S.spare?0:S.proj.shop?28:55,d:S=>S.spare?'You have a spare in the shed':'Room for brood and winter stores',when:S=>S.deeps>1?null:T[S.t].hi>=54||'Too cold',do:S=>{if(S.spare)S.spare--;S.deeps=2;S.urge=Math.max(0,S.urge-14)}},
+ {id:'super',tab:'boxes',name:'Add a honey super',h:1,$:S=>S.shed?0:S.proj.shop?18:38,d:'30 lb of space for honey you can take',when:S=>S.supers>=3?'Three is plenty':S.t>10?null:S.t===S.treatedThymol?'Thymol is in the hive':true,do:S=>{if(S.shed){S.shed--;if(S.bare>S.shed){S.bare--;S.undrawn++}}S.supers++;S.urge=Math.max(0,S.urge-10)}},
+ {id:'harvest',tab:'boxes',name:'Harvest honey',h:1,d:S=>{const l=supers(S),n=l.filter(x=>x.ready).length;return`Choose which supers to take. ${n} of ${l.length} capped`},when:S=>!S.supers?null:T[S.t].hi<50?'Too cold':S.sup<1&&S.t<10?'Nothing in them yet':true,do:S=>({msg:harvest(S,supers(S).map(x=>x.i),false)})},
+ {id:'rob',tab:'boxes',name:'Take honey from the deep',h:1,d:'15 lb of their winter food',when:S=>S.t<2||S.t>10?null:S.stores<20?'They need what they have':true,do:S=>{S.stores-=15;S.pantry+=15;S.harvested+=15;S.harvYr+=15;S[S.t<=6?'light':'dark']+=15;return{msg:'Fifteen pounds from their own pantry. They may want it back in February.'}}},
+ {id:'requeen',tab:'boxes',name:'Put in a new queen',h:1,$:42,d:'Vigorous, mated and marked',when:S=>S.t>9&&S.t<22?null:true,do:S=>{S.stat.queens++;S.cells=0;if(rnd(S)<(S.queen.on?.82:.92)){S.queen={on:true,q:1.03*STOCKS[S.stock].q,marked:true,raising:0,age:0};S.gen=blood(S);S.urge*=.4;return{msg:'They ate through the candy plug and let her out. She is laying.'}}S.queen={on:false,q:0,marked:false,raising:S.t<9?2:0,age:0};return{msg:'They balled her. The colony is queenless and will have to raise its own.'}}},
+ {id:'drone',tab:'mites',name:'Pull drone comb',h:1,all:1,d:'No chemicals. Removes about a quarter of the mites',when:S=>S.t>6?null:S.t===S.droned?'Done for now':true,do:S=>{treat(S,.27);S.droned=S.t;S.adults*=.985;return{msg:'Mites prefer drone brood, so you froze a frame of it. About a quarter of the mites went with it.'}}},
+ {id:'formic',tab:'mites',name:'Formic acid strips',h:1,all:1,$:30,d:'Kills up to 85%, even under cappings. Hard on bees, and on queens in heat',when:S=>T[S.t].hi<50?null:S.t===S.treated?'Already treated':true,do:S=>{treat(S,.85);S.adults*=.94;const hot=T[S.t].hi>=82;if(S.queen.on&&rnd(S)<(hot?.22:.04)){S.queen={on:false,q:0,marked:false,raising:S.t<9?2:0,age:0};return{msg:'The mites dropped, but the fumes were too much. You found the queen dead on the bottom board.'}}return{msg:'The bottom board is peppered with dead mites. The queen came through.'}}},
+ {id:'thymol',tab:'mites',name:'Thymol gel',h:1,all:1,$:20,d:'Kills up to 75%. Supers must be off',when:S=>T[S.t].hi<60?null:S.supers?'Pull the supers first':S.t===S.treated?'Already treated':true,do:S=>{treat(S,.75);S.treatedThymol=S.t;return{msg:'The whole yard smells of mouthwash. Mites are dropping steadily.'}}},
+ {id:'amitraz',tab:'mites',name:'Amitraz strips',h:1,all:1,$:24,d:'The strongest there is, until the mites get used to it',when:S=>S.supers?'Pull the supers first':S.t===S.treated?'Already treated':true,do:S=>{const k=.96*(1-S.res),now=S.yr*24+S.t;treat(S,k);if(S.amz!==now){S.amz=now;S.res=Math.min(.9,S.res+.09)}return{msg:k>.8?'Two strips between the frames. By morning the board was red with mites.':k>.5?'Mites dropped, but fewer than you remember. Some of them are surviving the strips.':'Hardly anything fell. The mites in your yard have grown resistant to this. Use something else for a few years.'}}},
+ {id:'oxalic',tab:'mites',name:'Oxalic acid vapor',h:1,all:1,$:15,d:S=>S.brood<1?'No brood to hide in: kills up to 90%':'Brood is hiding most of them: kills about a third',when:S=>S.t===S.treated?'Already treated':true,do:S=>{const k=S.brood<1?.9:.35;treat(S,k);return{msg:k>.8?'A wisp of vapor through a cluster with no brood. Nearly every mite is gone.':'It got the mites riding on bees. The ones under the cappings never noticed.'}}},
+ {id:'syrup',tab:'feed',name:'Feed sugar syrup',h:1,all:1,$:13,d:'About 13 lb of stores',when:S=>T[S.t].hi<50?null:S.supers?'Pull the supers first, or it ends up in your honey':S.stores>deepCap(S)-6?'The box is full':S.fed===fedKey(S)?'They are still working on the last jar':true,do:S=>{S.fed=fedKey(S);S.stores=Math.min(deepCap(S),S.stores+13);S.stat.feeds++;if(S.t>=5&&S.t<=8&&!S.reducer&&!S.seen.robbers&&rnd(S)<.25)return{msg:'They took it all down. So did every wasp in the county: watch that entrance.'};return{msg:'They emptied the jar in three days.'}}},
+ {id:'sugar',tab:'feed',name:'Sugar brick under the lid',h:1,all:1,$:12,d:'About 7 lb of emergency food. Opening the lid chills them',when:S=>S.t<11?null:S.fed===fedKey(S)?'One brick at a time':true,do:S=>{S.fed=fedKey(S);S.stores=Math.min(deepCap(S)+7,S.stores+7);if(T[S.t].hi<45)S.adults*=.975;S.stat.feeds++;return{msg:'You cracked the lid for ten seconds, set the brick over the cluster and closed up.'}}},
+ {id:'patty',tab:'feed',name:'Pollen patty',h:1,all:1,$:10,d:'More brood next turn, and more mouths',when:S=>S.t<5||S.t>18||S.t===7||S.t===8?(S.patty?'Already in':true):null,do:S=>{S.patty=1}},
+ {id:'frames',tab:'feed',name:'Give frames of saved honey',h:1,d:S=>`You have ${Math.round(S.frames)} lb on frames from old hives`,when:S=>S.frames<1?null:S.stores>deepCap(S)-6?'The box is full':true,do:S=>{const n=Math.min(15,S.frames,deepCap(S)-S.stores);S.frames-=n;S.stores+=n;if(S.spores&&!S.afb&&rnd(S)<.4)S.afb=.06;return{msg:`They moved right onto ${Math.round(n)} lb of ready-made honey.`}}},
+ {id:'fence',tab:'guard' ,name:'Electric bear fence',h:1,$:90,d:'Protects the whole yard. Bears try most yards once',when:S=>S.fence?null:true,do:S=>{S.fence=true}},
+ {id:'reducer',tab:'guard',name:'Narrow the entrance',h:1,$:S=>S.own.reducer?0:4,all:1,d:'Easier to defend from wasps and robbers',when:S=>S.reducer?null:S.t>12?null:true,do:S=>{S.reducer=true;S.own.reducer=1}},
+ {id:'guard',tab:'guard',name:'Mouse guard',h:1,$:S=>S.own.guard?0:8,all:1,d:'Bees fit through. Mice do not',when:S=>S.guard?null:S.t<7||S.t>12?null:true,do:S=>{S.guard=true;S.own.guard=1}},
+ {id:'wrap',tab:'guard',name:'Wrap and insulate',h:1,$:S=>S.own.wrap?0:32,all:1,d:'A warmer, drier cluster that eats less',when:S=>S.wrap?null:S.t<9||S.t>19?null:true,do:S=>{S.wrap=true;S.own.wrap=1}},
+];
+const price=(a,S)=>typeof a.$==='function'?a.$(S):a.$||0;
+const hrs=(a,S)=>a.id==='harvest'&&S.proj.ext?0:a.h;
+const can=(a,S)=>{const w=a.when(S);if(w!==true)return w;if(S.time<hrs(a,S))return'No hours left';if(S.cash<price(a,S))return'Costs $'+price(a,S);return true};
+function act(S,id){const a=A.find(x=>x.id===id);S.time-=hrs(a,S);S.cash-=price(a,S);return a.do?a.do(S)||{}:{}}
+// The same job on every hive goes faster than doing them one at a time.
+function plan(Y,a){const l=living(Y).map(h=>hiveOf(Y,h)).filter(S=>a.when(S)===true);return{l,h:Math.ceil(l.length*.6),$:l.reduce((n,S)=>n+price(a,S),0)}}
+function actAll(Y,a){const p=plan(Y,a),out=[];Y.time-=p.h;Y.cash-=p.$;for(const S of p.l){const q=S.queen.on,m=a.do(S);out.push({S,msg:m&&m.msg,bad:q&&!S.queen.on})}return out}
+// Supers fill from the bottom up. Honey is ready once the bees have capped it.
+const supers=S=>Array.from({length:S.supers},(_,i)=>{const lb=clamp(S.sup-30*i,0,30);return{i,lb:Math.floor(lb),raw:lb,ready:lb>=24||lb>=1&&T[Math.min(S.t,23)].flow<12}});
+function harvest(S,ix,back,cut){const l=supers(S).filter(x=>ix.includes(x.i));let good=0,bad=0,comb=0,nc=0;for(const x of l){S.sup-=x.raw;if(cut&&x.ready&&x.lb>=20){comb+=Math.floor(x.lb*.85);nc++;continue}const loss=x.ready?0:Math.round(x.lb*(S.proj.ext?.15:.3));bad+=loss;good+=x.lb-loss}S.sup=Math.max(0,S.sup);if(back)S.undrawn+=nc;else{S.supers-=l.length;S.shed+=l.length;S.bare+=nc}S.undrawn=Math.min(S.undrawn,S.supers);
+ S.pantry+=good;S.comb+=comb;S.wax+=good*.022;S.harvested+=good+comb;S.harvYr+=good+comb;S[S.t<=6?'light':'dark']+=good;if(comb)S.stat.comb=(S.stat.comb||0)+comb;
+ return(good?`You spun out ${good} lb of ${S.t<=6?'pale, floral':'dark, malty'} honey.`:comb?'':'There was nothing to spin out.')+(comb?` You cut and boxed ${comb} lb of comb honey. The bees will have to rebuild those frames from scratch.`:'')+(bad?` Another ${bad} lb was too wet and fermented in the bucket.`:'')+(back?' The empties are back on the hive.':' The empty supers are in the shed.')}
+const kitCost=Y=>Y.spare?0:Y.proj.shop?35:KIT;
+function addHive(Y,o,cost){Y.cash-=cost;let a=o.afb||0;if(Y.spare){Y.spare--;if(Y.spores&&rnd(Y)<.4)a=Math.max(a,.06)}return newHive(Y,{...o,afb:a})}
+const canSplit=S=>S.t>5?null:S.adults<18?'Colony too small':S.time<1?'No hours left':true;
+// how: 'sell', 'raise' (they make their own queen) or 'buy' (a mated queen goes in today)
+function split(Y,S,how,own){S.time--;const o={adults:S.adults*.4,brood:S.brood*.4,mites:S.mites*.4,stores:S.stores*.25,virus:S.virus,stock:S.stock,urge:0,afb:S.afb,gen:how==='raise'?daughter(Y,S.gen):blood(Y)};S.adults*=.6;S.brood*=.6;S.mites*=.6;S.stores*=.75;S.urge=0;S.cells=0;S.stat.split=1;
+ if(how==='sell'){Y.cash+=90;S.stat.nucs=(S.stat.nucs||0)+1;return null}
+ if(how==='own'){Y.queens=Y.queens.filter(x=>x!==own);o.gen=own.gen;o.stock=own.stock;o.queen={on:true,q:own.q,marked:true,raising:0,age:0};Y.stat.bred=1;return addHive(Y,o,kitCost(Y))}
+ o.queen=how==='buy'?{on:true,q:1.03*STOCKS[S.stock].q,marked:true,raising:0,age:0}:{on:false,q:0,marked:false,raising:2,age:0};if(how!=='buy')o.cells=3;return addHive(Y,o,kitCost(Y)+(how==='buy'?42:0))}
+function giveBrood(S,G){S.time--;S.adults-=3;S.brood-=3;S.mites*=.88;G.adults+=2.8;G.brood+=3;G.mites+=S.mites*.1;S.urge=Math.max(0,S.urge-10);if(S.afb)G.afb=Math.max(G.afb,.06);if(!G.queen.on&&!G.queen.raising&&S.t<9){G.queen.raising=2;G.gen=S.gen}}
+function combine(Y,S,G,h){S.time--;const n=S.adults*.92+G.adults;G.virus=(S.virus*S.adults+G.virus*G.adults)/(S.adults+G.adults);G.adults=n;G.brood+=S.brood;G.mites+=S.mites;const f=Math.max(0,S.stores-(deepCap(G)-G.stores));G.stores=Math.min(deepCap(G),G.stores+S.stores);if(S.queen.on&&(!G.queen.on||S.queen.q>G.queen.q)){G.queen={...S.queen};G.gen=S.gen;G.stock=S.stock}G.afb=Math.max(G.afb,S.afb);h.stores=f;clearOut(Y,h);Y.sel=G.id}
+// Raising queens: a strong hive starts cells, and a month later the daughters come home mated.
+const canRear=S=>S.t<1||S.t>6?null:S.qr?'Cells already started':!S.queen.on?'Needs a laying queen':S.adults<22?'Needs a stronger hive':S.time<1?'No hours left':true;
+function rear(Y,S){Y.time--;S.adults-=2;S.urge=Math.max(0,S.urge-14);Y.qr={from:S.name,gen:S.gen,stock:S.stock,due:Y.t+2}}
+function putQueen(Y,S,o){Y.time--;Y.queens=Y.queens.filter(x=>x!==o);S.cells=0;if(rnd(Y)<.9){S.queen={on:true,q:o.q,marked:true,raising:0,age:0};S.gen=o.gen;S.stock=o.stock;S.urge*=.4;Y.stat.bred=1;return true}S.queen={on:false,q:0,marked:false,raising:Y.t<9?2:0,age:0};return false}
+const grade=(v,a)=>a[v<.86?0:v<.95?1:v<=1.05?2:v<=1.14?3:4];
+function makeCandles(Y){const n=Math.min(3,Math.floor(Y.wax));Y.time--;Y.wax-=n;Y.candles+=n*5;return n*5}
+// The farm stand. Customers only want so much every two weeks.
+const GOODS={honey:{name:'Honey',unit:'lb',max:20,lot:10,have:Y=>Math.floor(Y.pantry),take:(Y,n)=>Y.pantry-=n,price:()=>PRICE},comb:{name:'Comb honey',unit:'lb',max:10,lot:5,have:Y=>Math.floor(Y.comb),take:(Y,n)=>Y.comb-=n,price:()=>17},candles:{name:'Beeswax candles',unit:'pairs',max:12,lot:4,have:Y=>Y.candles,take:(Y,n)=>{Y.candles-=n;Y.stat.wax=(Y.stat.wax||0)+n},price:Y=>Y.t===14||Y.t===15?15:10},queens:{name:'Mated queens',unit:'',max:2,lot:1,have:Y=>foulKnown(Y)?0:Y.queens.length,take:(Y,n)=>Y.queens.splice(0,n),price:()=>36}};
+const lot=(Y,k)=>Math.max(0,Math.min(GOODS[k].lot,GOODS[k].have(Y),GOODS[k].max-(k==='honey'?Y.sold:Y.soldx[k]||0)));
+function sellGood(Y,k){const n=lot(Y,k),g=GOODS[k];g.take(Y,n);k==='honey'?Y.sold+=n:Y.soldx[k]=(Y.soldx[k]||0)+n;Y.cash+=n*g.price(Y);return n}
+function sell(Y){const n=Math.min(10,Math.floor(Y.pantry),20-Y.sold);Y.pantry-=n;Y.sold+=n;Y.cash+=n*PRICE;return n}
+function clue(S){ // what anyone can see from a lawn chair, honest but never exact
+ const c=T[Math.min(S.t,23)],a=S.adults;
+ if(c.hi<50)return S.virus>.35?'More dead bees on the snow than there should be, and some have shriveled wings.':a<5?'Very quiet. A few bees at the entrance.':c.hi<45?'No flying today. A little frost melted above the cluster.':'A few bees out on the warm side of the hive.';
+ if(S.afb>.45)return'There is a smell at the entrance like old glue. Something is wrong with the brood.';
+ if(S.virus>.28)return'Bees with crumpled wings are crawling in the grass below the entrance.';
+ if(!S.queen.on)return'They sound restless, almost a roar, and hardly any pollen is coming in.';
+ if(S.t<=5&&S.urge>=62)return'Bees are hanging off the front in a thick beard, even at breakfast.';
+ if(S.t<=5&&crowd(S)>.8)return'Traffic is jammed at the entrance. They look short on space.';
+ if(honey(S)<9&&S.t<11)return'The hive is light. They have almost nothing put by.';
+ if(S.virus>.12)return'One or two bees with ragged wings. Easy to miss.';
+ if((S.t===5||S.t===6)&&grown(S,'meadow',1))return'Your meadow is humming. Everyone else has nothing in bloom.';
+ if((S.t===5||S.t===6))return'Foragers are coming home empty, and the guards are touchy.';
+ return a>35?'Heavy traffic, legs loaded with pollen.':a>18?'Steady traffic, with pollen coming in.':'Light traffic. A few bees are bringing in pollen.'}
+// Things worth a second look, using only what the beekeeper already knows
+function flag(Y,h){if(YEARS[Y.year].quiet&&!h.dead)return'';if(h.dead)return'Needs cleaning out';const k=h.known,H=h.stores+h.sup;if(k.foul)return'Has foulbrood';if(H<9||Y.t>=11&&H<needLeft(Y)*.45)return'Running low on food';if(k.mites>=3&&h.treated<k.mt)return'Mites are high';if(k.sick&&!k.foul)return'Sunken caps, not tested';if(Y.t<=5&&k.urge==='High'&&Y.t-k.at<=1)return'About to swarm';if(k.failing&&h.queen.failing)return'Queen is failing';if(k.urge==='None'&&Y.t-k.at<=3&&!h.queen.on)return'No queen when last opened';return''}
+function yearScore(Y){const l=living(Y),str=Math.round(l.reduce((n,h)=>n+h.adults+h.brood,0));return{n:l.length,str,live:l.length*500,bees:str*6,honey:Math.round(Y.harvYr*4),get total(){return this.live+this.bees+this.honey}}}
+const purse=Y=>Math.max(0,Math.round(Y.cash/2+Y.pantry*2+Y.comb*4+Y.candles*2));
+function cause(S){return Object.entries(S.blame).sort((a,b)=>b[1]-a[1])[0][0]}
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),root=document.documentElement,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('overwinter-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('overwinter-'+k,JSON.stringify(v))}catch{}}};
+let Y=null,S=null,every=false,tab='look',busy=false,fx='',pass=0,view='title';
+const pickHive=id=>{Y.sel=id;const h=Y.hives.find(x=>x.id===id)||Y.hives[0];Y.sel=h?.id;S=h?hiveOf(Y,h):null};
+const PET=[...Array(90)].map((_,i)=>i);
+const PAINT=[['White','#f4f1e6'],['Barn red','#a8322a'],['Sky blue','#7fb9d8'],['Lilac','#b9a0dc'],['Butter','#f3cf63'],['Sage','#8fae86']];
+
+// ---------- Edna, who has kept bees down the road for 51 years ----------
+const EDNA=[
+'You bought a small colony, and it will not stay small. Give them a second deep before they feel crowded. And bears are awake and hungry right now.',
+'Apple bloom. The queen is laying more than a thousand eggs a day. Open up and look for queen cells along the bottom of the frames.',
+'Locust and clover are the big spring flow. Put supers on before they need them, not after. A cramped hive in June is a swarm in June.',
+'This is the richest month you will get. Every nice day adds pounds. Keep checking for queen cells.',
+'Basswood is on. Swarm season is nearly over. After this, everything you do is about winter.',
+'The dearth is coming. Nothing blooms, and mites keep doubling. Wash a sample of bees. Nobody can tell by looking, whatever they say.',
+'Bees raised in the next eight weeks have to live until April. Mites cripple them before they are born. If your count is 3% or more, treat now, and pull the supers first if you use thymol.',
+'Goldenrod is starting. Give them room again if you want fall honey. Narrow that entrance: wasps are at their worst.',
+'Smell that? Old gym socks. That is goldenrod honey ripening, and it tastes far better than it smells.',
+'Last chance to count mites while it is warm. Then think about weight: they need about 75 lb to see April.',
+'Syrup only works while it is warm enough for them to dry it. When the nights freeze, that window shuts.',
+'The mice are looking for a winter house. Yours has heating and food. Put a guard on.',
+'Wrap them for wind and damp more than for cold. Bees rarely freeze when dry. Wet bees do.',
+'They have formed a cluster. The queen has stopped laying, so nearly every mite is out in the open, with nowhere to hide.',
+'No brood now. Oxalic acid works better this month than in any other. One dose, ten minutes, done.',
+'Shortest days of the year. They are shivering in a ball around her, at about 90 degrees in the middle.',
+'Put your ear to the box. You can tell a lot from the hum.',
+'The queen starts laying again soon, long before there is anything to eat.',
+'Lift the back of the hive. If it comes up easily, put sugar on. February and March kill more hives than January does.',
+'Winter bees are getting old, and new ones are only just coming. This is the thin part.',
+'Mud season. Watch the weight like a hawk. They eat double now.',
+'Pussy willow. First pollen. You are close.',
+'Red maple is blooming. That haze on the hills is dinner. The bears know it is spring too.',
+'Two more weeks to dandelions. Do nothing foolish.'];
+// a second-year beekeeper has different problems
+const LATER={0:'A wintered hive is nothing like a new box of bees. It is already big, and big hives swarm in May. Split it now, or give it room fast.',1:'Apple bloom, and every strong hive is thinking about leaving. If you want a bigger yard, this is the month to split.',1:'Look at the brood, not just for the queen. A failing queen still walks around like she owns the place.',2:'Raise queens from the hive you wish you had more of. Check the queen book in the Yard tab: honey and mites both run in families.',3:'If you see sunken, greasy caps, do the matchstick test that day. Foulbrood can empty a whole yard, and it starts quietly.',4:'If the flow is good, cut some comb honey. It sells for nearly double, but the bees pay for it by building new comb.',6:'Amitraz strips are the strong stuff, and mites learn. Use the same thing every time and one year it stops working. Rotate.',7:'Money sitting in a jar does nothing. A meadow blooms when nothing else does, and a windbreak works every winter.',13:'Melt that wax down. Candles sell best in December.',5:'Take the capped supers and leave the wet ones. Honey that is not capped will ferment in the bucket.',9:'Take your losses in the fall. Combine a weak hive with a strong one now, and you may save both.',10:'Two small clusters die. One big cluster lives. There is still time to combine.'};
+const mute=()=>!!YEARS[Y.year].quiet;
+const edna=()=>{if(mute())return Y.t===0&&Y.yr===1?'You said you did not want my help. I will be on the porch.':'She waves from the porch and says nothing.';const t=Math.min(Y.t,23);return(Y.yr>1&&LATER[t]||EDNA[t])+(Y.yr>1&&t===0?' '+FLAV[Y.flavor].say:'')};
+
+// ---------- sound ----------
+let ac,hum,on=false;
+function sound(){if(!on){if(ac)ac.suspend();return}try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(!hum){const f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=520;g.gain.value=0;f.connect(g);g.connect(ac.destination);hum={g,f,o:[0,3.1,-4.3,7].map(d=>{const o=ac.createOscillator();o.type='sawtooth';o.connect(f);o.start();o.d=d;return o})}}tuneHum()}catch{on=false}}
+function tuneHum(){if(!hum||!on||!S)return;const h=T[Math.min(S.t,23)].hi,b=!S.queen.on?205:h<50?118:228,t=ac.currentTime;hum.o.forEach(o=>o.frequency.setTargetAtTime(b+o.d*(S.queen.on?1:3),t,.4));hum.g.gain.setTargetAtTime(S.dead?0:.008+.03*clamp(S.adults/45,0,1),t,.5)}
+function ding(...n){if(!on||!ac)return;n.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.42)})}
+
+// ---------- the bee yard ----------
+const cv=$('sc'),cx=cv.getContext('2d');let W=1,H=1,bg=null,bgKey='',flyers=[],drops=[];
+const mix=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b);return'rgb('+x.map((v,i)=>Math.round(v+(y[i]-v)*k))+')'};
+const LOOK={ // sky top, sky low, far hill, near hill, grass, leaf light, leaf dark
+ spring:['#7fbfe8','#ffe9d6','#8fa6cf','#7fa678','#86b84f','#b7d968','#7fb24a'],
+ summer:['#3d9fe0','#d5f0f7','#6f97c4','#3f7d4e','#6fae3f','#5aa443','#357a35'],
+ fall:['#5a8fd0','#ffdca8','#7886b8','#b4552a','#a9a548','#f08a1d','#c43d17'],
+ winter:['#6f8fc4','#f4d9dd','#8fa3cb','#6b7fa8','#eef4fb','#8b7a78','#6a5a5c'],
+};
+const vis=()=>view==='title'?{t:3,season:'summer',deeps:2,supers:2,paint:PAINT[pick2.paint][1],a:42,fence:false,wrap:false,reducer:false,guard:false,strap:false,dead:false,w:1.1}:{t:Math.min(S.t,23),season:T[Math.min(S.t,23)].season,deeps:S.deeps,supers:S.supers,paint:S.paint,a:S.dead?0:S.adults,fence:S.fence,wrap:S.wrap&&S.t<22,reducer:S.reducer,guard:S.guard,strap:S.strap,dead:S.dead,others:Y.hives.filter(h=>h.id!==S.id),proj:Y.proj,yr:Y.yr,w:S.wx[Math.min(S.t,23)]};
+const pick2=store.get('pick',{stock:'italian',year:'real',paint:4});
+function geo(){const u=Math.min(W/390,H/262),gy=H*.86;return{u,gy,hx:W*(view==='title'&&W>700?.66:.43)}}
+function blob(c,x,y,r,a,b){c.fillStyle=b;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle=a;c.beginPath();c.arc(x-r*.14,y-r*.18,r*.78,0,7);c.fill()}
+function paintBg(){const v=vis(),key=[W,H,v.t,v.deeps,v.supers,v.paint,v.fence,v.wrap,v.reducer,v.guard,v.strap,v.dead,view,JSON.stringify(v.proj||0),v.yr,JSON.stringify((v.others||[]).map(h=>[h.id,h.deeps,h.supers,h.paint,h.wrap,h.dead,h.reducer]))].join();if(key===bgKey)return;bgKey=key;
+ const d=Math.min(devicePixelRatio||1,2);bg=document.createElement('canvas');bg.width=W*d;bg.height=H*d;const c=bg.getContext('2d');c.scale(d,d);
+ const L=LOOK[v.season],{u,gy,hx}=geo(),snow=v.t>=13&&v.t<=20,bare=v.t>=11&&v.t<=21,R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);
+ let g=c.createLinearGradient(0,0,0,H*.75);g.addColorStop(0,L[0]);g.addColorStop(1,L[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle=snow?'#fff6e6':'#fff3b8';c.beginPath();c.arc(W*(view==='title'&&W<700?.7:.78),H*(view==='title'&&W<700?.43:snow?.46:.27),20*u,0,7);c.fill();
+ // clouds
+ c.fillStyle='#ffffffb0';for(const[x,y,s]of[[.3,.36,1],[.62,.24,.7],[.93,.4,.9]]){c.beginPath();for(const[a,b,r]of[[-22,0,10],[-6,-6,14],[12,-3,12],[26,1,8]])c.arc(W*x+a*s*u,H*y+b*s*u,r*s*u,0,7);c.fill()}
+ // the Presidentials
+ const hz=H*.63,m=(pts,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,hz+30*u);pts.forEach(([x,y],i)=>{if(!i)c.lineTo(0,hz-y*u);else{const[px,py]=pts[i-1];c.quadraticCurveTo(W*px+(W*x-W*px)*.5,hz-(py+y)/2*u+5*u,W*x,hz-y*u)}});c.lineTo(W,hz+30*u);c.fill()};
+ const pk=[[0,26],[.14,54],[.24,42],[.4,88],[.52,60],[.62,68],[.76,36],[.88,46],[1,24]];m(pk,L[2]);
+ c.save();c.beginPath();c.moveTo(W*.4,hz-86*u);c.lineTo(W*.4+46*u,hz-58*u);c.lineTo(W*.4+26*u,hz-61*u);c.lineTo(W*.4+12*u,hz-50*u);c.lineTo(W*.4-2*u,hz-62*u);c.lineTo(W*.4-18*u,hz-54*u);c.lineTo(W*.4-34*u,hz-66*u);c.closePath();c.fillStyle='#ffffff';c.globalAlpha=v.t>=10||v.t<=1?.95:.18;c.fill();c.restore();
+ // wooded hills
+ const trees=(base,amp,r,a,b,n)=>{for(let i=0;i<n;i++){const x=W*(i+R()*.8)/n,y=base-Math.sin(i/n*5+amp)*8*u-R()*6*u;const k=R();blob(c,x,y,r*u*(.8+R()*.5),mix(a,b,k*.7),mix(b,'#1c2a38',.12))}};
+ const fir=(x,y,s)=>{for(let i=0;i<3;i++){c.fillStyle=mix('#24513f','#17382f',i/3);c.beginPath();c.moveTo(x,y-s*(1-.22*i)-s*.1);c.lineTo(x+s*(.17+.07*i),y-s*(.52-.24*i));c.lineTo(x-s*(.17+.07*i),y-s*(.52-.24*i));c.fill();if(snow){c.fillStyle='#ffffffd0';c.beginPath();c.moveTo(x,y-s*(1-.22*i)-s*.1);c.lineTo(x+s*.09,y-s*(.83-.24*i));c.lineTo(x-s*.12,y-s*(.78-.24*i));c.fill()}}};
+ if(bare){c.fillStyle=L[3];c.beginPath();c.moveTo(0,hz+30*u);c.lineTo(0,hz-6*u);c.bezierCurveTo(W*.3,hz-26*u,W*.6,hz+8*u,W,hz-16*u);c.lineTo(W,hz+30*u);c.fill()}
+ trees(hz+4*u,1,9,bare?'#8f86a0':L[5],bare?'#6d6684':L[6],Math.ceil(W/(11*u)));
+ for(let i=0;i<W/(34*u);i++)fir(W*R(),hz+12*u,(24+R()*14)*u);
+ // field
+ g=c.createLinearGradient(0,hz,0,H);g.addColorStop(0,mix(snow?'#e3ecf8':L[4],'#ffffff',.12));g.addColorStop(1,snow?'#c9d9ee':mix(L[4],'#1d4a1c',.22));c.fillStyle=g;c.beginPath();c.moveTo(0,H);c.lineTo(0,hz+12*u);c.bezierCurveTo(W*.3,hz+2*u,W*.7,hz+20*u,W,hz+7*u);c.lineTo(W,H);c.fill();
+ // barn and farmhouse
+ const bx=W*.13,by=hz+20*u,box=(x,y,w,h,col,sh)=>{c.fillStyle=col;c.fillRect(x,y-h,w,h);c.fillStyle=sh;c.fillRect(x+w*.62,y-h,w*.38,h)};
+ box(bx-26*u,by,38*u,22*u,'#b3372b','#8d2720');c.fillStyle='#b3372b';c.beginPath();c.moveTo(bx-26*u,by-22*u);c.lineTo(bx-20*u,by-33*u);c.lineTo(bx-7*u,by-39*u);c.lineTo(bx+6*u,by-33*u);c.lineTo(bx+12*u,by-22*u);c.fill();
+ c.strokeStyle=snow?'#fff':'#4d4a57';c.lineWidth=(snow?4:2.6)*u;c.lineJoin='round';c.beginPath();c.moveTo(bx-28*u,by-21*u);c.lineTo(bx-20.5*u,by-34*u);c.lineTo(bx-7*u,by-40*u);c.lineTo(bx+6.5*u,by-34*u);c.lineTo(bx+14*u,by-21*u);c.stroke();
+ c.fillStyle='#f4ede0';c.fillRect(bx-13*u,by-14*u,12*u,14*u);c.strokeStyle='#8d2720';c.lineWidth=1.2*u;c.beginPath();c.moveTo(bx-13*u,by-14*u);c.lineTo(bx-1*u,by);c.moveTo(bx-1*u,by-14*u);c.lineTo(bx-13*u,by);c.stroke();c.fillRect(bx-9.5*u,by-29*u,5*u,6*u);
+ // homestead projects
+ const pr=v.proj||{},yo=k=>pr[k]?Math.max(0,v.yr-pr[k]):0;
+ if(pr.shop){const sx=bx+12*u;box(sx,by,19*u,14*u,'#a07a52','#7d5c3b');c.fillStyle=snow?'#fff':'#4d4a57';c.beginPath();c.moveTo(sx-1*u,by-20*u);c.lineTo(sx+22*u,by-12*u);c.lineTo(sx+22*u,by-15*u);c.lineTo(sx-1*u,by-23*u);c.fill();c.fillStyle='#ffe08a';c.fillRect(sx+5*u,by-11*u,6*u,5*u)}
+ if(pr.wind)for(let i=0;i<7;i++)fir(W*(.665+.03*i),hz+(21+i%2*4)*u,(26+Math.min(4,yo('wind'))*4+i%3*3)*u);
+ if(pr.ext){const ex=W*.545,ey=hz+21*u;box(ex,ey,28*u,17*u,'#f6f2e8','#d3cdc2');c.fillStyle=snow?'#fff':'#c98a1f';c.beginPath();c.moveTo(ex-3*u,ey-16*u);c.lineTo(ex+14*u,ey-29*u);c.lineTo(ex+31*u,ey-16*u);c.fill();c.fillStyle='#6b4a35';c.fillRect(ex+4*u,ey-11*u,6*u,11*u);c.fillStyle='#ffd98a';c.fillRect(ex+14*u,ey-12*u,8*u,6*u);c.strokeStyle='#6b4a35';c.lineWidth=.9*u;c.strokeRect(ex+14*u,ey-12*u,8*u,6*u)}
+ // stone wall
+ for(let x=-6*u;x<W+8*u;){const w=(9+R()*9)*u,h=(6+R()*4)*u,y=hz+30*u+Math.sin(x/W*4)*3*u;c.fillStyle=mix('#a9a6ab','#6f6d78',R());c.beginPath();c.roundRect(x,y-h,w,h,2.6*u);c.fill();c.fillStyle=snow?'#fff':'#ffffff38';c.beginPath();c.roundRect(x+u,y-h-(snow?1.5*u:0),w-2*u,snow?3.4*u:1.6*u,1.5*u);c.fill();x+=w+.6*u}
+ // flowers
+ const col=T[v.t].col;if(col&&v.t!==1&&v.t!==2&&v.t!==4&&v.t<21||v.t===23)for(let i=0;i<W*H/(330*u*u);i++){const y=hz+36*u+R()**.8*(H-hz-34*u),s=(1+2.2*(y-hz)/(H-hz))*u,x=R()*W;if(col==='#f2b705'){c.strokeStyle='#5c7a2c';c.lineWidth=.7*s;c.beginPath();c.moveTo(x,y);c.lineTo(x+s,y-5*s);c.stroke();c.fillStyle=col;c.beginPath();c.ellipse(x+s*1.6,y-5.4*s,2.4*s,1*s,-.6,0,7);c.fill()}else{c.fillStyle=col;c.beginPath();c.arc(x,y,s*.95,0,7);c.fill()}}
+ if(pr.bass)for(const[k,dy]of[[.3,33],[.05,37]]){const a=Math.min(4,yo('bass')),h=(15+a*9)*u,X=W*k,Y0=hz+dy*u;c.fillStyle='#7a5c44';c.fillRect(X-h*.045,Y0-h*.6,h*.09,h*.6);if(bare){c.strokeStyle='#7a5c44';c.lineWidth=h*.04;for(const d of[-.3,-.12,.12,.3]){c.beginPath();c.moveTo(X,Y0-h*.5);c.lineTo(X+d*h,Y0-h*(1.05-Math.abs(d)*.5));c.stroke()}}else for(const[dx,yy,q]of[[-.18,.62,.24],[.18,.64,.24],[0,.86,.27]])blob(c,X+dx*h,Y0-yy*h,q*h,v.season==='fall'?'#f2cf3a':v.t===4&&a>=3?'#e6ec9a':'#9ccb57',v.season==='fall'?'#d1a020':'#6da23f')}
+ if(pr.meadow&&!snow&&v.t<12&&v.t>=2)for(let i=0;i<110;i++){const x=W*(.6+R()*.42),y=hz+(40+R()*34)*u,s=(1.1+R()*.9)*u,on=yo('meadow')>=1;c.strokeStyle='#4f8a35';c.lineWidth=.8*u;c.beginPath();c.moveTo(x,y);c.lineTo(x+R()*2*u,y-7*s);c.stroke();if(on){c.fillStyle=['#d0559a','#7a5fd0','#ffd23f','#f07a3a'][i%4];c.beginPath();c.arc(x+u,y-7*s,1.9*s,0,7);c.fill();c.fillStyle='#5a3312';c.beginPath();c.arc(x+u,y-7*s,.7*s,0,7);c.fill()}}
+ // sugar maple, right
+ const mx=W*.88,my=gy+4*u,tr=snow?'#5d4c4d':'#6b4a35';c.fillStyle=tr;c.beginPath();c.moveTo(mx-11*u,my);c.quadraticCurveTo(mx-6*u,my-50*u,mx-8*u,my-100*u);c.lineTo(mx+8*u,my-100*u);c.quadraticCurveTo(mx+7*u,my-50*u,mx+15*u,my);c.fill();
+ c.strokeStyle=tr;c.lineCap='round';const br=(x,y,a,l,w,n)=>{const X=x+Math.cos(a)*l,Y=y+Math.sin(a)*l;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke();if(snow&&n>1){c.save();c.strokeStyle='#fff';c.lineWidth=w*.4;c.beginPath();c.moveTo(x,y-w*.4);c.lineTo(X,Y-w*.4);c.stroke();c.restore()}if(n)for(const k of[-.45,.4])br(X,Y,a+k+(R()-.5)*.3,l*.74,w*.62,n-1)};
+ br(mx,my-92*u,-2.1,32*u,7*u,bare?4:1);br(mx,my-96*u,-1.1,32*u,7*u,bare?4:1);br(mx-3*u,my-74*u,-2.86,44*u,5*u,bare?2:0);
+ if(!bare){const A1=v.t===10?'#e06a1c':L[5],B1=L[6];for(const[a,b,r]of[[-42,-118,26],[40,-112,28],[-8,-134,32],[-26,-150,24],[24,-148,28],[0,-108,25],[-52,-100,15]])blob(c,mx+a*u,my+b*u,r*u,v.t===1?'#ffd9e4':A1,v.t===1?'#e9a9bd':B1)}
+ if(v.t===21||v.t===22)for(let i=0;i<60;i++){c.fillStyle=v.t===22?'#d8432f':'#efeadb';c.beginPath();c.arc(mx+(R()-.5)*110*u,my-(95+R()*75)*u,1.8*u,0,7);c.fill()}
+ // the hives: the rest of the yard stands behind, the chosen one in front
+ const drawHive=(v,u,hx,gy)=>{const w=92*u,x=hx-w/2;let y=gy;c.fillStyle='#00000026';c.beginPath();c.ellipse(hx-12*u,gy+3*u,w*.78,8*u,0,0,7);c.fill();
+ for(const k of[.12,.66]){box(x+w*k,y,20*u,11*u,'#b9b4b0','#8f8a8c')}y-=11*u;
+ c.fillStyle='#a67c4e';c.beginPath();c.moveTo(x-2*u,y);c.lineTo(x+w+2*u,y);c.lineTo(x+w-3*u,y+7*u);c.lineTo(x-9*u,y+7*u);c.fill();c.fillStyle='#7c5a36';c.fillRect(x-9*u,y+6*u,w+7*u,2.4*u);
+ c.fillStyle='#8a6640';c.fillRect(x,y-6*u,w,6*u);c.fillStyle='#1d1008';c.fillRect(x+w*(v.reducer?.42:.08),y-5*u,w*(v.reducer?.16:.84),4*u);
+ if(v.guard){c.strokeStyle='#d5d9de';c.lineWidth=1.1*u;c.setLineDash([2.4*u,2*u]);c.beginPath();c.moveTo(x+w*.06,y-3*u);c.lineTo(x+w*.94,y-3*u);c.stroke();c.setLineDash([])}
+ y-=6*u;const base=v.wrap?'#2d2f36':v.paint;
+ const boxes=[...Array(v.deeps).fill(37),...Array(v.supers).fill(23)];
+ boxes.forEach((h,i)=>{const dk=h>30,col=v.wrap&&dk?base:v.paint;h*=u;y-=h;c.fillStyle=col;c.fillRect(x,y,w,h);c.fillStyle='#20103028';c.fillRect(x+w*.7,y,w*.3,h);c.fillStyle='#ffffff50';c.fillRect(x,y,w,1.8*u);c.fillStyle='#20103048';c.fillRect(x,y+h-1.4*u,w,1.4*u);
+  if(!(v.wrap&&dk)){c.fillStyle='#20103055';c.beginPath();c.roundRect(hx-11*u,y+h*.36,22*u,4.6*u,2.3*u);c.fill();c.strokeStyle='#20103020';c.lineWidth=u;for(let j=1;j<4;j++){c.beginPath();c.moveTo(x,y+h*j/4);c.lineTo(x+w*.18,y+h*j/4);c.moveTo(x+w*.82,y+h*j/4);c.lineTo(x+w,y+h*j/4);c.stroke()}}
+  else{c.strokeStyle='#d9b26f';c.lineWidth=1.4*u;c.beginPath();c.moveTo(x,y+h*.5);c.lineTo(x+w,y+h*.5);c.stroke()}});
+ c.fillStyle='#e6e4e1';c.fillRect(x-5*u,y-8*u,w+10*u,9*u);c.fillStyle='#a5a3a8';c.fillRect(x-5*u,y-1*u,w+10*u,2*u);c.fillStyle='#00000018';c.fillRect(x+w*.7,y-8*u,w*.3+5*u,9*u);
+ c.fillStyle='#8b8790';c.beginPath();c.ellipse(hx+8*u,y-12*u,15*u,6*u,0,0,7);c.fill();c.fillStyle='#b3afb5';c.beginPath();c.ellipse(hx+5*u,y-13.6*u,10*u,3.4*u,0,0,7);c.fill();
+ if(v.strap){c.fillStyle='#e8671b';c.fillRect(hx-24*u,y-9*u,5*u,gy-y-2*u)}
+ if(snow){c.fillStyle='#fff';c.beginPath();c.moveTo(x-7*u,y-7*u);c.bezierCurveTo(x-4*u,y-20*u,x+w*.3,y-17*u,hx,y-19*u);c.bezierCurveTo(x+w*.8,y-22*u,x+w+7*u,y-17*u,x+w+7*u,y-7*u);c.fill();c.beginPath();c.moveTo(x-34*u,gy+9*u);c.bezierCurveTo(x-14*u,gy-10*u,x+4*u,gy+2*u,x+18*u,gy+6*u);c.bezierCurveTo(hx,gy+4*u,x+w-10*u,gy-12*u,x+w+42*u,gy+9*u);c.fill()}
+ if(v.dead){c.fillStyle='#4a5478';c.globalAlpha=.32;c.fillRect(x-5*u,y-8*u,w+10*u,gy-y-2*u);c.globalAlpha=1}};
+ geo.hit=[];(v.others||[]).forEach((h,i)=>{const X=W*[.235,.67,.045,.77,.965][i],G=gy-[25,27,14,13,9][i]*u,k=.44*u;drawHive({...h,wrap:h.wrap&&v.t<22},k,X,G);geo.hit.push({id:h.id,x:X,y:G-50*k,r:Math.max(30,60*k)})});
+ drawHive(v,u*(v.others?.length?.86:1),hx,gy);
+ // fence
+ if(v.fence){const big=v.others?.length,px=big?[-1.9,-1,.98,2]:[-.98,-.36,.4,1.02];{c.strokeStyle='#ffffffb5';c.lineWidth=.9*u;for(let i=0;i<4;i++){const yy=gy+8*u-i*11*u;c.beginPath();const a=big?-40*u:hx-96*u,b=big?W+40*u:hx+96*u;c.moveTo(a,yy-3*u);c.quadraticCurveTo(hx,yy+3*u,b,yy-3*u);c.stroke()}}for(const k of px){c.fillStyle='#e9e4d8';c.fillRect(hx+k*96*u-1.4*u,gy-40*u,2.8*u,54*u);c.fillStyle='#f0a500';c.fillRect(hx+k*96*u-2*u,gy-40*u,4*u,5*u)}}
+}
+function bee(c,x,y,a,s,o={}){c.save();c.translate(x,y);c.rotate(a);const L=s*(o.q?1.75:1),w=s*(o.d?.46:.36);
+ if(!o.nw){c.fillStyle=o.q?'#ffffff70':'#ffffff9c';for(const k of[-1,1]){c.beginPath();c.ellipse(-s*.12,k*w*.95,s*.5,s*.2,k*(o.fly?1.1:.42)*-1,0,7);c.fill()}}
+ c.fillStyle=o.q?'#a24b12':o.d?'#5b3b1c':'#e09a1f';c.beginPath();c.ellipse(-L*.3,0,L*.42,w*(o.q?.86:.8),0,0,7);c.fill();
+ if(!o.d){c.fillStyle=o.q?'#6e2c08':'#3a200c';for(const k of o.q?[-.55,-.42,-.28]:[-.5,-.32,-.14])c.fillRect(L*k,-w*.68,L*.07,w*1.36)}
+ c.fillStyle=o.q?'#3a1c0a':'#6b4517';c.beginPath();c.arc(s*.18,0,w*.72,0,7);c.fill();c.fillStyle='#24120a';c.beginPath();c.arc(s*.46,0,w*(o.d?.7:.5),0,7);c.fill();
+ if(o.dot){c.fillStyle=o.dot;c.beginPath();c.arc(s*.18,0,w*.48,0,7);c.fill()}if(o.m){c.fillStyle='#b3141c';c.beginPath();c.ellipse(-s*.05,w*.3,s*.13,s*.1,0,0,7);c.fill()}c.restore()}
+let last=0;
+function frame(ts){requestAnimationFrame(frame);if(!S&&view!=='title')return;if($('mg').hidden===false||document.hidden)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;
+ const v=vis(),{u,gy,hx}=geo();paintBg();cx.setTransform(1,0,0,1,0,0);cx.drawImage(bg,0,0,cv.width,cv.height);const d=cv.width/W;cx.scale(d,d);
+ const hi=T[v.t].hi,act=v.dead||fx==='bear'||fx==='snow'||fx==='fire'?0:fx==='thaw'?.8:clamp((hi-46)/22,0,1)*clamp(v.w,.45,1.1),n=Math.round(clamp(v.a/48,.06,1)*56*act);
+ while(flyers.length<n)flyers.push({p:Math.random(),s:.1+Math.random()*.16,a:Math.random()*6.3,r:.5+Math.random()*.8,o:Math.random()*9,z:.7+Math.random()*.8});if(flyers.length>n)flyers.length=n;
+ for(const b of flyers){if(!calm)b.p=(b.p+dt*b.s)%1;const k=Math.sin(b.p*Math.PI),tx=hx+Math.cos(b.a)*W*.5*b.r,ty=gy-(30+90*b.r+50*Math.sin(b.a*2))*u,out=b.p<.5,x=hx+(tx-hx)*k*k+Math.sin(b.p*31+b.o)*7*u*k,y=gy-14*u+(ty-gy+14*u)*Math.pow(k,1.3)+Math.cos(b.p*27+b.o)*6*u*k;bee(cx,x,y,(out?0:Math.PI)+(tx<hx?Math.PI:0)+Math.sin(b.p*20)*.4,5.6*u*b.z,{fly:1})}
+ if(view!=='title'&&S&&!v.dead&&S.urge>62&&S.t<=5)for(let i=0;i<60;i++){const j=Math.sin(i*91.7)*43758%1,q=i*2.399+j,r=Math.sqrt(i)*2.4*u;bee(cx,hx+Math.cos(q)*r*1.6,gy-24*u+Math.sin(q)*r*.95+(calm?0:Math.sin(ts/300+i)*.5),j*9+i*4.1,5.2*u,{})}
+ // season drift: petals, leaves, snow
+ const kind=fx==='snow'||fx==='gale'?fx:v.season==='winter'&&v.t<20&&v.w<1.08?'snow':v.season==='fall'&&v.t<12?'leaf':v.t===1?'petal':v.w<.75&&hi>45?'rain':'';const want={snow:fx==='snow'?220:70,leaf:16,petal:16,rain:60,gale:120}[kind]||0;
+ while(drops.length<want)drops.push({x:Math.random(),y:Math.random(),s:.5+Math.random(),o:Math.random()*9});drops.length=Math.min(drops.length,want);
+ for(const p of drops){if(!calm){p.y+=dt*p.s*({snow:.13,leaf:.09,petal:.07,rain:1.3,gale:.9}[kind]);p.x+=dt*({snow:fx==='snow'?.4:.03,leaf:.05,petal:.04,rain:-.1,gale:1.1}[kind])*p.s+Math.sin(ts/700+p.o)*.0006;if(p.y>1)p.y=0;p.x=(p.x+1)%1}
+  const x=p.x*W,y=p.y*H;if(kind==='snow'){cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,1.7*u*p.s,0,7);cx.fill()}else if(kind==='rain'||kind==='gale'){cx.strokeStyle='#ffffff88';cx.lineWidth=u;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+(kind==='gale'?14:-2)*u,y+(kind==='gale'?7:10)*u);cx.stroke()}else{cx.save();cx.translate(x,y);cx.rotate(ts/600+p.o);cx.fillStyle=kind==='petal'?'#ffeaf1':['#e2581b','#f0a01d','#b92e14'][p.o*9%3|0];cx.beginPath();cx.ellipse(0,0,3.4*u,2*u,0,0,7);cx.fill();cx.restore()}}
+ if(fx==='wasps')for(let i=0;i<16;i++){const q=ts/260+i*1.7,r=(12+i*3)*u;bee(cx,hx+Math.cos(q)*r*1.4,gy-26*u+Math.sin(q*1.3)*r*.7,q,6*u,{fly:1})}
+ if(fx==='swarm'){const X=W*.88-42*u,Y=gy-80*u;for(let i=0;i<190;i++){const q=i*2.399,k=i/190,r=Math.sqrt(k);const j=Math.sin(i*91.7)*43758%1;bee(cx,X+Math.cos(q+j*.5)*r*(18-7*Math.sin(q))*u,Y+16*u+Math.sin(q)*r*28*u+(calm?0:Math.sin(ts/200+i)*.6),j*9+i*4.1,5.6*u,{})}for(let i=0;i<30&&!calm;i++){const q=ts/400+i*2.1,r=(26+i%9*7)*u;bee(cx,X+Math.cos(q)*r,Y+10*u+Math.sin(q*1.4)*r*.7,q+1.5,5*u,{fly:1})}}
+ if(fx==='bear'){cx.fillStyle='#0a1336c0';cx.fillRect(0,0,W,H);cx.fillStyle='#fff8dc';cx.beginPath();cx.arc(W*.62,H*.2,13*u,0,7);cx.fill();bear(cx,hx+(S&&S.fence?128:84)*u,gy+4*u,u*1.25,ts)}
+ if(fx==='fire'){cx.fillStyle='#0a1336b0';cx.fillRect(0,0,W,H);for(const[c,a,b]of[['#c7321a',1,1],['#f07a1a',.72,.8],['#ffd23f',.42,.55]]){cx.fillStyle=c;cx.beginPath();cx.moveTo(hx-54*u*a,gy+4*u);for(let i=0;i<=6;i++){const x=hx+(-54+i*18)*u*a,k=calm?.8:.7+.3*Math.sin(ts/130+i*2.3+a*9);cx.quadraticCurveTo(x-9*u*a,gy-20*u*b,x,gy-(i%6?(96-Math.abs(i-3)*18)*k*b:0)*u);if(i<6)cx.quadraticCurveTo(x+4*u*a,gy-34*u*b,x+9*u*a,gy-24*u*b)}cx.lineTo(hx+54*u*a,gy+4*u);cx.fill()}}
+ if(fx==='party')for(const i of PET){const x=(i*.618+Math.sin(ts/900+i)*.03)%1*W,y=calm?(i*.37%1)*H:((ts/5200*(.6+i%5*.15)+i*.37)%1)*H;cx.save();cx.translate(x,y);cx.rotate(ts/400+i);cx.fillStyle=['#ffd23f','#fff','#ff9fbe','#c9a5f2'][i%4];cx.beginPath();cx.ellipse(0,0,4.6*u,2.6*u,0,0,7);cx.fill();cx.restore()}
+ if(pass>0){const k=Math.sin(pass*Math.PI*4)**2*.55;cx.fillStyle=`rgba(12,18,58,${k})`;cx.fillRect(0,0,W,H)}
+}
+function bear(c,x,y,s,ts){const b=calm?0:Math.sin(ts/500)*1.5;c.save();c.translate(x,y);c.scale(s,s);const f='#17110f',h='#2f241f';c.fillStyle=f;for(const q of[-8,8,38,54]){c.beginPath();c.roundRect(q-7,-26,14,27,6);c.fill()}c.beginPath();c.ellipse(24,-40,42,24,-.06,0,7);c.fill();c.fillStyle=h;c.beginPath();c.ellipse(24,-50,32,10,-.06,0,7);c.fill();c.fillStyle=f;c.beginPath();c.ellipse(-20,-48+b,20,17,.2,0,7);c.fill();for(const q of[-30,-9]){c.beginPath();c.arc(q,-63+b,6,0,7);c.fill()}c.fillStyle='#7d5b40';c.beginPath();c.ellipse(-36,-43+b,10,7.5,.1,0,7);c.fill();c.fillStyle='#0b0807';c.beginPath();c.ellipse(-44,-45+b,4,3,0,0,7);c.fill();c.fillStyle='#ffe28a';for(const q of[-29,-18]){c.beginPath();c.arc(q,-52+b,2,0,7);c.fill()}c.restore()}
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width||1;H=r.height||1;cv.width=W*d;cv.height=H*d;bgKey=''}
+const ro=new ResizeObserver(size);ro.observe(cv);
+cv.onclick=e=>{if(busy||!Y||view==='title')return;const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,t=(geo.hit||[]).find(o=>Math.hypot(o.x-x,o.y-y)<o.r);if(t){pickHive(t.id);draw()}};
+
+// ---------- sheets ----------
+let sheetResolve=null;
+function sheet(title,html,btns){return new Promise(res=>{sheetResolve=res;const back=document.activeElement;$('sh').innerHTML=`<h2>${esc(title)}</h2>${html}<div class="bs">${btns.map((b,i)=>`<button data-i="${i}">${esc(b)}</button>`).join('')}</div>`;$('ov').hidden=false;$('sh').scrollTop=0;$('sh').focus({preventScroll:true});$('sh').querySelectorAll('.bs button').forEach(b=>b.onclick=()=>{$('ov').hidden=true;back&&back.isConnected&&back.focus({preventScroll:true});res(+b.dataset.i)})})}
+const P=t=>`<p>${esc(t)}</p>`;
+
+// ---------- the panel ----------
+const TABS=[['look','Look'],['boxes','Boxes'],['mites','Mites'],['feed','Feed'],['guard','Protect'],['yard','Yard']];
+const ago=t=>t===S.t?'today':t===S.t-1?'2 weeks ago':(S.t-t)*2+' weeks ago';
+function draw(){if(!S)return;const t=Math.min(S.t,23),c=T[t],k=S.known;root.dataset.s=c.season;
+ $('when').textContent=c.name;
+ $('hv').hidden=Y.hives.length<2;$('hv').innerHTML=Y.hives.map(h=>`<button data-h="${h.id}" aria-pressed="${h.id===Y.sel}"><i style="background:${h.paint}"></i>${esc(h.name)}${h.dead?' (dead)':''}${flag(Y,h)?`<u role="img" aria-label="${esc(flag(Y,h))}">!</u>`:''}</button>`).join('');
+ $('g').hidden=$('ndw').hidden=S.dead;$('wx').innerHTML=`Year ${Y.yr}. ${wxName(S,t)}, ${c.hi}°<br>${/^Little/.test(c.bloom)&&grown(Y,'meadow',1)?'Your meadow':c.bloom}${/^(Nothing|Bare|Hard|First|Last)/.test(c.bloom)&&c.bloom!=='Nothing'||/^Little/.test(c.bloom)&&!grown(Y,'meadow',1)?'':' in bloom'}`;
+ $('top').dataset.n=fx==='bear'||fx==='fire'?1:0;
+ $('yr').innerHTML=T.slice(0,24).map((_,i)=>`<i class="${i<t?'d':i===t?'n':''}"></i>`).join('');
+ $('clue').textContent=S.dead?`${S.name} is silent. ${S.moths?'Wax moths have ruined the comb.':'There is '+Math.round(honey(S))+' lb of honey still inside.'}`:clue(S);
+ const hon=Math.round(honey(S));
+ const tiles=[[hon+' lb','honey in hive'],[k.adults?'~'+k.adults+'k':'?',k.adults?'bees, '+ago(k.at):'bees. Open the hive'],[k.mites!=null?k.mites.toFixed(1)+'%':'?',k.mites!=null?`mites, ${ago(k.mt)}${S.treated>=k.mt&&S.treated>=0?', treated since':''}`:'mites. Do a wash'],t<=5?[k.urge||'?',k.urge?'swarm mood, '+ago(k.at):'swarm mood']:[Math.round(S.pantry)+' lb','in your pantry']];
+ $('g').innerHTML=tiles.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ const max=S.deeps===1?80:125,left=needLeft({...Y,t});$('need').children[0].style.width=clamp(honey(S)/max*100,0,100)+'%';$('need').children[1].style.left=clamp(left/max*100,0,99)+'%';
+ $('needt').children[0].textContent=S.supers?`${Math.round(S.stores)} lb below, ${Math.round(S.sup)} lb in supers`:`${S.deeps===1?'One deep':'Two deeps'}`;$('need').children[1].hidden=mute();$('needt').children[1].textContent=mute()?'':t<11?`Winter target ${left} lb`:`About ${left} lb gets them to May`;
+ $('tabs').innerHTML=TABS.map(([i,n])=>`<button role="tab" data-t="${i}" aria-selected="${tab===i}">${n}</button>`).join('');
+ const n=living(Y).length,multi=n>1&&!S.dead&&['mites','feed','guard'].includes(tab)&&A.some(a=>a.all&&a.tab===tab&&plan(Y,a).l.length);if(!multi)every=false;$('ev').hidden=!multi;$('ev').innerHTML=[[0,'Just '+S.name],[1,'Every hive']].map(([i,l])=>`<button data-e="${i}" aria-pressed="${every==!!i}">${esc(l)}</button>`).join('');
+ const card=(id,name,d,ok,h,cost)=>`<button class="a" data-a="${id}" ${ok===true?'':'disabled'}><b>${esc(name)}</b><span>${esc(d)}</span><em>${ok===true?(h?h+' hour'+(h>1?'s':''):'Free')+(cost?'<br>$'+cost:''):esc(ok)}</em></button>`;
+ let list=[];
+ if(S.dead)list=[card('clear','Clean out '+S.name,'Save the boxes and any honey frames for other hives',Y.time>=1||'No hours left',1,0)];
+ else if(tab==='yard'){const sp=canSplit(S),full=Y.hives.length>=MAXH,left=Object.keys(PROJ).filter(k=>!Y.proj[k]);
+  if(n>1)list.push(card('walk','Walk the yard','Every hive at a glance',true,0,0));
+  if(left.length)list.push(card('home','Homestead projects',`${left.filter(k=>canBuild(Y,k)===true).length} of ${left.length} you could start today`,true,0,0));
+  if(sp!==null)list.push(card('split','Split '+S.name,'Move 40% to a new box. Keep it or sell it. Ends swarm urge',sp,1,0));
+  if(Y.t<=2)list.push(card('nuc','Buy another colony','Five frames of bees with a young queen',full?'The yard is full':Y.time<1?'No hours left':Y.cash<NUC+kitCost(Y)?'Costs $'+(NUC+kitCost(Y)):true,1,NUC+kitCost(Y)));
+  if(n>1){if(Y.t<=10)list.push(card('brood','Give a frame of brood',S.name+' gives bees and brood to a weaker or queenless hive',S.adults<16||S.brood<5?'Needs a stronger hive':Y.time<1?'No hours left':true,1,0));
+   if(c.hi>=48)list.push(card('combine','Combine '+S.name+' with another','Two weak hives become one with a chance',Y.time<1?'No hours left':true,1,0))}
+  const cr=canRear(S);if(cr!==null)list.push(card('rear','Raise queens from '+S.name,'One to three daughters in a month. Pick your best hive',cr,1,0));
+  if(Y.queens.length&&c.hi>=58)list.push(card('putq','Give '+S.name+' a queen you raised',Y.queens.length+' ready. Replaces the queen they have',Y.time<1?'No hours left':true,1,0));
+  if(Y.wax>=1&&(c.hi<55))list.push(card('candles','Dip beeswax candles',`${Math.floor(Y.wax)} lb of wax makes ${Math.floor(Y.wax)*5} pairs`,Y.time<1?'No hours left':true,1,0));
+  list.push(card('book','Queen book','Ages and bloodlines',true,0,0));
+  list.push(card('rename','Name and paint '+S.name,(S.queen.on?`Queen in year ${(S.queen.age||0)+1}. `:'')+STOCKS[S.stock].name+' bees',true,0,0));
+ }else if(every)list=A.filter(a=>a.all&&a.tab===tab).map(a=>{const q=plan(Y,a);return q.l.length?card(a.id,a.name,`${q.l.length} of ${n} hives need or can take it`,Y.time<q.h?'Needs '+q.h+' hours':Y.cash<q.$?'Costs $'+q.$:true,q.h,q.$):''}).filter(Boolean);
+ else list=A.filter(a=>a.tab===tab&&a.when(S)!==null).sort((a,b)=>(a.when(S)!==true)-(b.when(S)!==true)).map(a=>card(a.id,a.name,typeof a.d==='function'?a.d(S):a.d,can(a,S),hrs(a,S),price(a,S)));
+ if(!S.dead&&S.known.foul&&(tab==='look'||tab==='yard'))list.unshift(card('foul','Deal with the foulbrood',S.name+' is putting the whole yard at risk',true,0,0));
+ $('acts').innerHTML=list.join('')||`<p>${{boxes:'The boxes stay shut until it warms up.',feed:'No feeding needed this time of year.',guard:'Everything you can protect, you have.',mites:'Nothing to do here right now.',look:'Nothing to look at.'}[tab]}</p>`;
+ $('money').textContent='$'+Math.round(S.cash);const hn=Math.max(hours(t,n,Y.year),S.time);$('hrs').innerHTML=hn>4?`<i class="on"></i><b>${S.time} of ${hn} hours</b>`:Array.from({length:hn},(_,i)=>`<i class="${i<S.time?'on':''}"></i>`).join('');$('hrs').setAttribute('aria-label',S.time+' hours left');
+ tuneHum()}
+const save=()=>store.set('game',Y);
+$('hv').onclick=e=>{const b=e.target.closest('button');if(b&&!busy){pickHive(+b.dataset.h);draw();$('hv').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}};
+$('ev').onclick=e=>{const b=e.target.closest('button');if(b&&!busy){every=b.dataset.e==='1';draw();$('ev').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;draw();$('tabs').querySelector(`[data-t=${tab}]`).focus({preventScroll:true})}};
+$('acts').onclick=async e=>{const b=e.target.closest('button');if(!b||b.disabled||busy)return;const id=b.dataset.a;busy=true;try{
+ if(YARD[id])await YARD[id]();
+ else if(every&&A.find(x=>x.id===id)?.all){const a=A.find(x=>x.id===id),o=actAll(Y,a),bad=o.filter(x=>x.bad);ding(440,660);for(const x of o)say(x.S,a.name+'.'+(x.msg?' '+x.msg:''));draw();await sheet(a.name,P(`Done on ${o.length} hives.`)+bad.map(x=>`<p><b>${esc(x.S.name)}:</b> ${esc(x.msg)}</p>`).join(''),['Good'])}
+ else if(id==='inspect'){act(S,id);await inspect()}
+ else if(id==='dance'){act(S,id);await dance()}
+ else{const a=A.find(x=>x.id===id),r=act(S,id);ding(440,660);
+  if(r.wash!=null){const p=(r.wash/3).toFixed(1);draw();await sheet('Mite wash',jar(r.wash)+`<p><b>${r.wash} mites on 300 bees: ${p}%.</b> ${r.wash<6?'Under 2%. You are ahead of them for now.':r.wash<9?'Between 2 and 3%. Plan a treatment soon.':'Over 3%. Treat now, or the winter bees will be born sick.'}</p>${S.t<11?'<p class="lg">Mites roughly double every month while there is brood.</p>':''}`,['Rinse the jar']);say(S,`Mite wash: ${r.wash} on 300 bees, ${p}%.`)}
+  else{say(S,a.name+'.'+(r.msg?' '+r.msg:''));if(r.msg){draw();await sheet(a.name,P(r.msg),['Good'])}}}
+ }finally{busy=false;draw();save()}};
+function jar(n){const m=Array.from({length:Math.min(n,130)},(_,i)=>{const q=i*2.399,r=Math.sqrt(i+.5)*(n>40?8:12);return`<ellipse cx="${(170+Math.cos(q)*r*1.5).toFixed(0)}" cy="${(128+Math.sin(q)*r*.28).toFixed(0)}" rx="4" ry="2.8" fill="#a3122a"/>`}).join('');return`<svg viewBox="0 0 340 160" role="img" aria-label="${n} mites at the bottom of the jar"><rect width="340" height="160" fill="#ffc22e"/><path d="M95 14h150v18q14 6 14 22v80q0 16-16 16H97q-16 0-16-16V54q0-16 14-22z" fill="#fff" opacity=".6"/><path d="M85 62h170v72q0 12-12 12H97q-12 0-12-12z" fill="#e9c77e" opacity=".75"/><rect x="88" y="6" width="164" height="16" rx="4" fill="#33200a"/>${m}</svg>`}
+
+// ---------- yard jobs ----------
+const supRow=x=>`<button class="su" data-x="${x.i}" aria-pressed="${x.ready}"><i style="width:${clamp(x.lb/30*100,0,100)}%"></i><b>${x.lb} lb</b><span>${x.lb<1?'Empty':x.ready?'Capped and ready':Y.proj.ext?'Still wet: some would spoil':'Still wet: a third would spoil'}</span></button>`;
+const choose=async(title,text,list)=>{const i=await sheet(title,P(text),[...list.map(h=>h.name+(h.dead?'':h.queen.on||h.queen.raising?'':', queenless')),'Never mind']);return list[i]};
+const qline=o=>`mites ${grade(o.gen.mite,['very slow','slow','average','fast','very fast'])}, honey ${grade(o.gen.honey,['poor','light','average','heavy','very heavy'])}`;
+const pickQueen=async t=>{const i=await sheet(t,P('Daughters take after their mothers, but never exactly. You will know what you have after a full year.'),[...Y.queens.map((o,i)=>`${o.from}'s daughter ${i+1}`),'Never mind']);return Y.queens[i]};
+const stand=()=>{const i=sheet('Farm stand','<div id="fs"></div><p class="lg">Customers only want so much every two weeks. Candles bring $15 a pair in December.</p>',['Close up shop']);const rows=()=>{$('fs').innerHTML=Object.entries(GOODS).map(([k,o])=>{const have=o.have(Y),n=lot(Y,k);return`<div class="row gd"><span><b>${o.name}</b><br>${have} ${o.unit} on hand, $${o.price(Y)} each</span>${n?`<button data-g="${k}">Sell ${n} for $${n*o.price(Y)}</button>`:`<i>${have?'Sold out for now':k==='queens'&&Y.queens.length?'Not with disease in the yard':'None yet'}</i>`}</div>`}).join('')};rows();$('fs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.g,n=sellGood(Y,k);Y.log.push({y:Y.yr,t:Y.t,m:`Sold ${n} ${GOODS[k].unit||'queen'+(n>1?'s':'')}${GOODS[k].unit?' of '+GOODS[k].name.toLowerCase():''}.`});ding(660,880);rows();$('money').textContent='$'+Math.round(Y.cash);$('fs').querySelector('button')?.focus({preventScroll:true})};return i};
+const thermal=()=>{const a=S.adults,h=honey(S),n=S.deeps,R=clamp(18+a*1.15,20,58),y=clamp(48+h*1.15,48,n>1?150:112),H=n>1?200:150,top=20,cy=clamp(y,top+R*.72,H-R*.72);return`<svg viewBox="0 0 340 ${H+20}" role="img" aria-label="Thermal picture of the cluster"><defs><radialGradient id="hg"><stop offset="0" stop-color="#fffbe0"/><stop offset=".3" stop-color="#ffd21f"/><stop offset=".6" stop-color="#f0531a"/><stop offset=".85" stop-color="#8a1f78"/><stop offset="1" stop-color="#24136b" stop-opacity="0"/></radialGradient></defs><rect width="340" height="${H+20}" fill="#0c0b3a"/><rect x="80" y="${top}" width="180" height="${H-top}" fill="#24136b"/><rect x="72" y="${top-8}" width="196" height="10" fill="#3a2590"/>${n>1?`<path d="M80 ${(H+top)/2}h180" stroke="#3a2590" stroke-width="3"/>`:''}<ellipse cx="170" cy="${cy}" rx="${R*1.35}" ry="${R}" fill="url(#hg)"/><path d="M80 ${H}h180v8H80z" fill="#17104f"/></svg>`};
+const YARD={
+ async thermal(){S.known.adults=Math.round(S.adults/2)*2||1;S.known.at=S.t;const a=S.adults,h=honey(S);await sheet(S.name+' in infrared',thermal()+P(`${a>14?'A big, bright cluster':a>7?'A fair-sized cluster':a>4?'A small cluster':'A faint glow the size of a fist'}, about ${S.known.adults} thousand bees. ${h<14?'It is pressed right up under the lid, which means the food above is gone. Give them sugar now.':h<32?'It has climbed about halfway through its food.':'There is plenty of honey above it.'}`),['Put it away'])},
+ async walk(){const d=sheet('Walk the yard',`<div id="wk">${Y.hives.map(h=>{const v=hiveOf(Y,h),f=flag(Y,h),k=h.known;return`<div class="row gd"><span><b>${esc(h.name)}</b>, ${Math.round(honey(v))} lb<br>${f?`<strong>${esc(f)}.</strong> `:''}${h.dead?'':esc(clue(v))}<br><small>${h.dead?'':k.mites!=null?`Mites ${k.mites.toFixed(1)}%, ${ago(k.mt)}${h.treated>=k.mt?', treated since':''}`:h.treated>=0?'Treated, never counted':'Mites never counted'}</small></span><button data-h="${h.id}">Go</button></div>`}).join('')}</div>`,['Back']);$('wk').onclick=e=>{const b=e.target.closest('button');if(b){pickHive(+b.dataset.h);$('sh').querySelector('.bs button').click()}};await d;tab='look'},
+ async home(){let k=null;const d=sheet('Homestead projects',P('Pay once, keep it for good. You will see each one from the yard.')+`<div id="pj">${Object.entries(PROJ).map(([i,o])=>{const c=canBuild(Y,i);return`<div class="row gd"><span><b>${o.name}</b><br>${o.say}</span>${c===null?'<i>Done</i>':c===true?`<button data-k="${i}">$${o.$}${o.h?'<br>'+o.h+' hour'+(o.h>1?'s':''):''}</button>`:`<i>${c}</i>`}</div>`}).join('')}</div>`,['Back']);$('pj').onclick=e=>{const b=e.target.closest('button');if(b){k=b.dataset.k;$('sh').querySelector('.bs button').click()}};await d;if(!k)return;build(Y,k);ding(392,494,587,784);Y.log.push({y:Y.yr,t:Y.t,m:PROJ[k].name+'. '+PROJ[k].done});draw();await sheet('Good work',P(PROJ[k].done),['Go on'])},
+ stand,
+ async rear(){const n=S.name;rear(Y,S);say(S,'Started queen cells.');ding(440,554);draw();await sheet('Raising queens',P(`You moved a few day-old larvae from ${n} into wax cups, and the nurse bees took to them. In about a month, one to three daughters will come back mated, depending on the weather.`),['Good'])},
+ async putq(){const o=await pickQueen('Give '+S.name+' a new queen');if(!o)return;const ok=putQueen(Y,S,o);say(S,ok?`Introduced ${o.from}'s daughter.`:'They rejected the new queen.');ding(ok?660:220);draw();await sheet(ok?'They accepted her':'They rejected her',P(ok?`${o.from}'s daughter is laying in ${S.name}. In six weeks nearly every bee in the box will be hers.`:`They balled her at the entrance. ${S.name} is queenless for now.`),['Go on'])},
+ async book(){await sheet('Queen book',P('Honey and mite resistance run in families. A queen has to finish a year before you can judge her.')+living(Y).map(h=>`<div class="row"><span><b>${esc(h.name)}</b><br>${STOCKS[h.stock].name}, year ${(h.queen.age||0)+1}</span><b>${!h.queen.on?'No queen':(h.queen.age||0)<1?'Too young to judge':`Mites grow ${grade(h.gen.mite,['very slowly','slowly','as usual','fast','very fast'])}<br>${grade(h.gen.honey,['Poor','Light','Average','Heavy','Very heavy'])} honey<br>${grade(h.gen.eat,['Very thrifty','Thrifty','Average','Hungry','Very hungry'])} in winter`}</b></div>`).join('')+(Y.queens.length?P(`Spare queens: ${Y.queens.map(o=>o.from+"'s daughter").join(', ')}.`):''),['Close the book'])},
+ async candles(){const n=makeCandles(Y);ding(440,660);Y.log.push({y:Y.yr,t:Y.t,m:`Dipped ${n} pairs of candles.`});draw();await sheet('Candles',P(`The kitchen smells like July. You dipped ${n} pairs. Tap Farm stand to sell them.`),['Good'])},
+ async foul(){const h=Y.hives.find(x=>x.id===S.id),can=Y.cash>=KIT&&Y.time>0&&Y.t<=8,i=await sheet('Foulbrood in '+S.name,P('The spores live in comb and wood for decades, so there are only two honest choices. Burning is certain. Shaking the bees onto new comb saves most of them, works about nine times in ten, and only works while it is warm enough to rebuild.'),['Burn the hive',...(can?[`Shake them onto new comb ($${KIT}, 1 hour)`]:[]),'Not yet']);
+  if(i===0){const n=h.name;fx='fire';draw();ding(196,165);await sheet(n,P('You closed the entrance at dusk, lit the pit and stood there until it was only coals. The rest of the yard is safer for it.'),['Go on']);fx='';burn(Y,h);Y.log.push({y:Y.yr,t:Y.t,h:n,m:'Burned for foulbrood.'});if(Y.over){save();await finish();return}pickHive(Y.sel)}
+  else if(can&&i===1){shake(Y,S);say(S,'Shook the bees onto new comb.');draw();await sheet(S.name,P('The bees went into a clean box with a jar of syrup, and the old frames went into the fire. They have no brood and no comb, so keep feeding them.'),['Go on'])}},
+ async harvest(){const l=supers(S),done=sheet('Harvest '+S.name,P('Tap the supers you want to take. The top one is listed first.')+`<div id="sl">${l.slice().reverse().map(supRow).join('')}</div><label class="ck"><input type="checkbox" id="bk" ${S.t<=8?'checked':''}> Put the empty supers back on</label><label class="ck"><input type="checkbox" id="cu"> Cut full supers as comb honey ($17 a lb)</label><p id="ht" aria-live="polite"></p>`,['Take them','Never mind']);
+  const sel=()=>[...$('sl').querySelectorAll('[aria-pressed=true]')].map(b=>+b.dataset.x),up=()=>{const k=sel(),n=l.filter(x=>k.includes(x.i)).reduce((a,x)=>a+(x.ready?$('cu').checked&&x.lb>=20?Math.floor(x.lb*.85):x.lb:x.lb-Math.round(x.lb*(Y.proj.ext?.15:.3))),0);$('ht').textContent=k.length?`${n} lb for you. ${Math.round(honey(S)-l.filter(x=>k.includes(x.i)).reduce((a,x)=>a+x.lb,0))} lb stays with the bees.`:'Nothing picked yet.';$('sh').querySelector('.bs button').disabled=!k.length};up();
+  let ix=[],back=false,cut=false;$('cu').onchange=up;$('sl').onclick=e=>{const b=e.target.closest('button');if(b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');up()}};
+  $('sh').querySelector('.bs button').addEventListener('click',()=>{ix=sel();back=$('bk').checked;cut=$('cu').checked},{capture:true});
+  if(await done===0&&ix.length){S.time-=Y.proj.ext?0:1;const m=harvest(S,ix,back,cut);say(S,m);ding(440,660);draw();await sheet('Harvest',P(m),['Good'])}},
+ async split(){const k=kitCost(Y),full=Y.hives.length>=MAXH,o=[];if(!full&&Y.cash>=k)o.push(['raise',`Keep it, they raise a queen (${k?'$'+k:'spare box'})`]);if(!full&&Y.cash>=k+42)o.push(['buy',`Keep it, add a mated queen ($${k+42})`]);if(!full&&Y.cash>=k&&Y.queens.length)o.unshift(['own',`Keep it, use a queen you raised (${k?'$'+k:'spare box'})`]);if(!foulKnown(Y)&&(Y.stat.nucs||0)<2)o.push(['sell','Sell it (+$90)']);o.push(['','Never mind']);
+  const i=await sheet('Split '+S.name,P(`About ${Math.round(S.adults*.4)} thousand bees and a share of the brood and honey go into the new box. ${S.name} keeps the old queen and stops thinking about swarming.`)+(full?P('Your yard has room for six hives, and it is full.'):Y.cash<k?P(`A new hive needs an $${k} box, and you are short.`):P('A queen they raise is free, but takes a month and fails one time in five.')),o.map(x=>x[1])),how=o[i][0];if(!how)return;
+  let own=null;if(how==='own'){own=await pickQueen('Which queen?');if(!own)return}
+  const h=split(Y,S,how,own);ding(440,554,660);say(S,h?`Split off a new hive, ${h.name}.`:'Split and sold a nuc for $90.');draw();if(h)await sheet('Meet '+h.name,P(`${h.name} is in the yard with about ${Math.round(h.adults)} thousand bees. ${how!=='raise'?'The new queen is marked blue and laying.':'Leave the queen cells alone, and look for eggs in a month.'} Feed them if they are light.`),['Welcome'])},
+ async nuc(){const k=Object.keys(STOCKS),i=await sheet('Buy another colony',k.map(x=>`<div class="row"><b style="text-align:left;flex:0 0 100px">${STOCKS[x].name}</b><span>${STOCKS[x].line}</span></div>`).join(''),[...k.map(x=>STOCKS[x].name),'Never mind']);if(!k[i])return;Y.time--;const h=addHive(Y,{stock:k[i]},NUC+kitCost(Y));say(hiveOf(Y,h),'Bought a new colony.');ding(440,554,660);pickHive(h.id)},
+ async brood(){const h=await choose('Give a frame of brood',`${S.name} gives up about 3 thousand bees and a frame of brood with eggs. A queenless hive can raise a queen from those eggs.`,living(Y).filter(h=>h.id!==S.id));if(!h)return;giveBrood(S,hiveOf(Y,h));say(S,`Gave a frame of brood to ${h.name}.`);ding(440,660)},
+ async combine(){const me=Y.hives.find(h=>h.id===S.id),h=await choose('Combine '+S.name,`Put ${S.name} on top of another hive with a sheet of newspaper between them. By the time they chew through it, they smell the same. The better queen stays, and ${S.name}'s boxes go to the shed.`,living(Y).filter(h=>h.id!==S.id));if(!h)return;const n=S.name;combine(Y,S,hiveOf(Y,h),me);pickHive(h.id);say(S,`Combined with ${n}.`);ding(554,440)},
+ async clear(){const h=Y.hives.find(x=>x.id===S.id),n=h.name;let how='keep';if(h.afb>.1){const i=await sheet('Look at this comb',P(`There is dark, hard scale stuck to the bottom of the cells in ${n}. This hive died with foulbrood. Anything you reuse can infect the next colony.`),['Burn the frames, scorch the boxes','Keep everything anyway','Never mind']);if(i===2)return;how=i?'keep':'scorch'}
+  Y.time--;const k=clearOut(Y,h,how);ding(330,392);Y.log.push({y:Y.yr,t:Y.t,h:n,m:how==='scorch'?'Burned the frames and scorched the boxes.':`Cleaned out the hive. Saved ${k} lb of honey on frames.`});pickHive(Y.sel)},
+ async rename(){let c=S.paint,v=S.name;const d=sheet('Name and paint',`<label>Name<input id="nm" maxlength="12" value="${esc(S.name)}" autocomplete="off"></label><div class="pt" id="pc">${COLORS.map((x,i)=>`<button data-c="${x}" aria-label="Paint ${i+1}" aria-pressed="${x===c}" style="background:${x}"></button>`).join('')}</div>`,['Done']);
+  $('nm').oninput=e=>v=e.target.value;$('pc').onclick=e=>{const b=e.target.closest('button');if(b){c=b.dataset.c;S.paint=c;$('pc').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}};await d;S.name=v.trim()||S.name}
+};
+
+$('go').onclick=async()=>{if(busy||!Y||Y.over)return;busy=true;try{
+ const t0=performance.now(),D=calm?0:1300,tn=Y.t,dn=Y.dance;const{reps,ev,notes}=step(Y);
+ if(D){$('go').disabled=true;await new Promise(r=>{const f=n=>{pass=(n-t0)/D;if(pass>=1){pass=0;r()}else requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(()=>{pass=0;r()},D+400)});$('go').disabled=false}
+ const many=()=>Y.hives.length>1;
+ for(const{id,h}of ev){pickHive(h.id);const k=kitCost(Y);if(id==='swarm'){h.kit=Y.hives.length<MAXH&&Y.cash>=k;h.kitCost=k;h.grow=(o,cost)=>addHive(Y,o,cost)}
+  h.all=()=>living(Y);const E=EVENTS[id](S);fx=E.fx;draw();id==='bear'?ding(98,92):ding(392,330);const at=many()&&!['fair','market','kids','spray','orchard','inspector'].includes(id)?`<p><b>At ${esc(h.name)}</b></p>`:'',i=await sheet(E.title,at+P(E.text),E.ch.map(c=>c[0]));const m=E.ch[i][1](S);delete h.kit;delete h.kitCost;delete h.grow;delete h.lostQ;delete h.lostG;delete h.all;fx=E.fx==='bear'?'':fx;say(S,E.title+'. '+m);draw();await sheet(E.title,P(m),['Go on']);fx=''}
+ settle(Y);for(const h of Y.hives)h.stores=Math.max(0,h.stores);
+ const died=reps.filter(x=>x.h.dead);
+ if(Y.over!=='dead')for(const{h}of died){pickHive(h.id);draw();ding(330,262);say(S,'The colony died.');await sheet(h.name+' died',P(WHY[cause(h)][1])+`<div class="edna"><b>Edna says</b>${esc(WHY[cause(h)][2])}</div>`+chart(h),['Go on'])}
+ if(S.dead){const l=living(Y)[0];if(l)pickHive(l.id)}
+ if(Y.over){draw();save();await finish();return}
+ if(Y.t>=11&&tab==='boxes')tab='look';draw();$('mid').scrollTop=0;
+ const L=reps.filter(x=>!x.h.dead).map(x=>{const dh=Math.round(x.h1-x.h0);x.lines.forEach(l=>say(hiveOf(Y,x.h),l));return`<div class="row"><span>${many()?esc(x.h.name):'Honey in the hive'}</span><b>${dh>=0?'+':'−'}${Math.abs(dh)} lb</b></div>`+x.lines.map(l=>`<p><b>${esc(l)}</b></p>`).join('')});
+ for(const m of notes){L.push(`<p><b>${esc(m)}</b></p>`);Y.log.push({y:Y.yr,t:Y.t,m})}
+ if(dn>.01)L.push(`<div class="row"><span>Your dance reading</span><b>+${Math.round(reps.reduce((a,x)=>a+x.nectar*dn/(1+dn),0))} lb nectar</b></div>`);
+ await sheet(T[Y.t].name,L.join('')+`<div class="edna"><b>Edna, from down the road</b>${esc(edna())}</div>`,['Get to work']);save()
+ }finally{busy=false;fx='';$('go').disabled=false;if(Y&&S&&view==='game')draw()}};
+
+// ---------- mini-game: find the queen ----------
+function mini(title,sub,secs){$('mt').textContent=title;$('ms').textContent=sub;$('mf').textContent='';$('mg').hidden=false;const c=$('mc'),r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=r.width*d;c.height=r.height*d;const g=c.getContext('2d');return{c,g,w:r.width,h:r.height,d}}
+function hex(g,x,y,r){g.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath()}
+function inspect(){return new Promise(async done=>{
+ const winterish=S.t>=10,M=mini('Find the queen','Longer than the rest, short wings, always moving.'),{c,g,w,h,d}=M,hasQ=S.queen.on,nCells=S.cells;let left=24,found=false,cut=0,end=false,lt=performance.now(),flash=[];
+ // comb
+ const cb=document.createElement('canvas');cb.width=c.width;cb.height=c.height;const k=cb.getContext('2d');k.scale(d,d);k.fillStyle='#c98a45';k.fillRect(0,0,w,h);const m=9;k.fillStyle='#7a4a1a';k.fillRect(m,m,w-2*m,h-2*m);k.beginPath();k.rect(m,m,w-2*m,h-2*m);k.clip();
+ const r=clamp(w/44,8.5,14),X=w/2,Y=h*.55,bf=clamp(S.brood/18,0,1),hf=clamp(S.stores/deepCap(S),0,1);
+ for(let j=0,y=m+r;y<h-m;y+=r*1.5,j++)for(let x=m+r+(j%2?r*.87:0);x<w-m;x+=r*1.74){const e=Math.hypot((x-X)/(w*.47),(y-Y)/(h*.4)),R=Math.random();let f='#4d2b0c',cap=0;if(y/h<hf*.42+Math.abs(x-X)/w*.35*hf){f=R<.75?'#f7dfa2':'#d98a12';cap=R<.75}else if(e<bf*.95){const gap=S.queen.on?clamp(1.05-S.queen.q,.04,.3)+S.virus*.35+S.afb*.45:.45;f=R<gap?'#2f1905':e<bf*.6?'#c08a4c':'#f3ead2';cap=e<bf*.6&&R>=gap}else if(e<bf*.95+.2&&bf>.05)f=['#e8a21c','#d9651f','#f0cf4a','#9c8a4a'][R*4|0];
+  hex(k,x,y,r*.93);k.fillStyle=f;k.fill();if(cap){k.fillStyle='#ffffff30';k.beginPath();k.arc(x-r*.2,y-r*.25,r*.42,0,7);k.fill()}else if(f==='#4d2b0c'){k.fillStyle='#2c1604';k.beginPath();k.arc(x+r*.1,y+r*.12,r*.55,0,7);k.fill()}}
+ const cells=Array.from({length:nCells},(_,i)=>({x:w*(.16+.68*(i+.5)/nCells)+(Math.random()-.5)*24,y:h*(S.queen.raising?.5+Math.random()*.16:.84+Math.random()*.06),on:true}));
+ const s=clamp(w/18,20,32),bn=Math.round(clamp(S.adults,5,46)*1.5+12),mp=Math.min(.4,pct(S)/100*3.2),mk=()=>({x:m+30+Math.random()*(w-60),y:m+30+Math.random()*(h-60),a:Math.random()*6.3,v:8+Math.random()*18,t:Math.random()*9});
+ const bs=Array.from({length:bn},()=>({...mk(),m:Math.random()<mp,d:S.t<8&&Math.random()<.07}));if(hasQ)bs.splice(bn*Math.random()|0,0,{...mk(),v:30,q:true,dot:S.queen.marked?'#5aa0ff':null});
+ const total=left;
+ const info=()=>{$('mf').textContent=(nCells?`Queen cells: ${cells.filter(q=>q.on).length} left. Tap one to cut it.`:'Tap the queen when you see her.')};info();
+ c.onpointerdown=e=>{if(end)return;const b=c.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,q=bs.find(o=>o.q);
+  if(q&&!found&&Math.hypot(q.x-x,q.y-y)<s*1.05){found=true;S.queen.marked=true;q.dot='#5aa0ff';ding(523,659,784);flash.push({x,y,t:1.4,m:'Found her, and marked her blue'});if(!nCells){setTimeout(()=>fin(),1500)}return}
+  const cl=cells.find(o=>o.on&&Math.hypot(o.x-x,o.y-y)<30);if(cl){cl.on=false;cut++;ding(300);flash.push({x,y,t:.8,m:'Cut'});info();return}
+  left-=1.2;flash.push({x,y,t:.6,m:'Worker'});if(Math.random()<.16*STOCKS[S.stock].sting){flash.push({x,y:y-24,t:1,m:'Stung'});left-=1.5;ding(180)}};
+ function fr(n){if(end)return;const dt=Math.min(.05,(n-lt)/1000);lt=n;if(!document.hidden)left-=dt;if(left<=0)return fin(true);
+  g.setTransform(1,0,0,1,0,0);g.drawImage(cb,0,0);g.scale(d,d);
+  for(const q of cells)if(q.on){g.fillStyle='#7d4c1c';g.beginPath();g.ellipse(q.x+2,q.y+3,11,20,0,0,7);g.fill();g.fillStyle='#d79a55';g.beginPath();g.ellipse(q.x,q.y,10,19,0,0,7);g.fill();g.fillStyle='#b67a3a';for(let i=0;i<7;i++){g.beginPath();g.arc(q.x-5+i%2*9,q.y-13+i*4,2.2,0,7);g.fill()}}
+  for(const b of bs){b.t-=dt;if(b.t<0){b.a+=(Math.random()-.5)*2.4;b.t=.4+Math.random()*1.6;b.go=b.q||Math.random()<.65}if(b.go){b.x+=Math.cos(b.a)*b.v*dt;b.y+=Math.sin(b.a)*b.v*dt}if(b.x<m+16||b.x>w-m-16||b.y<m+16||b.y>h-m-16){b.a=Math.atan2(h/2-b.y,w/2-b.x);b.x=clamp(b.x,m+17,w-m-17);b.y=clamp(b.y,m+17,h-m-17)}bee(g,b.x,b.y,b.a+Math.sin(n/90+b.x)*.05,s,b)}
+  if(found){const q=bs.find(o=>o.q);g.strokeStyle='#5aa0ff';g.lineWidth=4;g.beginPath();g.arc(q.x,q.y,s*1.3,0,7);g.stroke()}
+  g.font='700 17px Figtree,sans-serif';g.textAlign='center';flash=flash.filter(f=>(f.t-=dt)>0);for(const f of flash){const tx=clamp(f.x,120,w-120);g.lineWidth=5;g.strokeStyle='#2a1405';g.strokeText(f.m,tx,f.y-26);g.fillStyle='#fff';g.fillText(f.m,tx,f.y-26)}
+  $('mg').querySelector('.bar i').style.width=clamp(left/total*100,0,100)+'%';requestAnimationFrame(fr)}
+ async function fin(late){if(end)return;end=true;c.onpointerdown=null;$('mx').onclick=null;$('mg').hidden=true;
+  S.known.adults=Math.round(S.adults/2)*2||1;S.known.at=S.t;const rem=cells.filter(q=>q.on).length,L=[];
+  const queenish=S.queen.on;let mood=S.urge>=55?'High':S.urge>=32?'Rising':'Calm';
+  if(nCells&&cut){if(queenish){S.urge=Math.max(0,S.urge-38*cut/nCells);S.cells=rem;mood=S.urge>=55?'High':S.urge>=32?'Rising':'Calm'}else if(!rem&&S.queen.raising){S.queen.raising=0;S.noEggs=true;S.blame.queen+=4}}
+  S.known.urge=queenish?mood:'None';
+  L.push(['The queen',found?'Found and marked':queenish?'Not seen, but there are fresh eggs':S.queen.raising?'None. No eggs. They are raising one':'None, and no eggs']);
+  if(queenish&&found)L.push(['Her age',(S.queen.age||0)?`In her ${['','second','third','fourth'][S.queen.age]||'last'} year`:'Young']);
+  const sick=S.brood>=1&&(S.virus>=.15||S.afb>=.1);if(sick&&!S.known.foul)S.known.sick=1;
+  L.push(['Brood',!queenish&&S.brood<1?'None':S.brood<1?'None, normal for the season':S.queen.failing?'Scattered, and mostly drones':S.queen.q>.9&&!sick?'Solid, wall to wall':sick?(S.afb>.35?'Sunken, greasy caps and a sour smell':'Spotty, with sunken caps'):'A bit patchy']);
+  L.push(['Bees','About '+S.known.adults+' thousand']);
+  if(S.t<=6)L.push(['Queen cells',nCells?(cut?`Cut ${cut} of ${nCells}`:`${nCells} seen, none cut`):'None']);
+  L.push(['Mites riding on bees',mp>.12?'Plenty, in plain sight':mp>.05?'A few seen':'None seen. That proves nothing']);
+  let tip='';S.known.failing=S.queen.on&&!!S.queen.failing;if(nCells&&queenish)tip=rem?'Queen cells mean they plan to swarm. They need cutting, more space or a split. A split turns one hive into two.':'You bought about two weeks. Without more space, they will build new ones.';else if(!queenish&&cut&&!rem)tip='Those were not swarm cells. They were building their only replacement queen. You need to buy one now.';else if(!queenish&&!S.queen.raising)tip='With no queen and no eggs, they cannot fix this themselves. Buy a queen soon.';else if(!queenish)tip='Leave those cells alone. One of them holds the next queen.';
+  if(!tip&&S.known.failing)tip='That queen is running out. She lays, but almost nothing that will ever forage. Replace her soon, or this hive will shrink away.';if(!tip&&sick&&!S.known.foul)tip='Sunken caps can mean mites or foulbrood, and they look alike. Do a matchstick test from the Look tab before you move any frames.';
+  if(found){S.stat.found=(S.stat.found||0)+1}say(S,`Opened the hive. ${L[0][1]}. ${L[2][1]} bees.${cut?` Cut ${cut} queen cells.`:''}`);draw();
+  await sheet(late?'They have had enough of you':'What you saw',L.map(([a,b])=>`<div class="row"><span>${a}</span><b>${esc(b)}</b></div>`).join('')+(tip&&!mute()?`<div class="edna"><b>Edna says</b>${esc(tip)}</div>`:''),['Close the hive']);done()}
+ $('mx').onclick=()=>fin();$('mx').textContent='Close up';requestAnimationFrame(fr)})}
+
+// ---------- mini-game: the waggle dance ----------
+function dance(){return new Promise(done=>{
+ const M=mini('Read the dance','Straight up on the comb means toward the sun. A longer waggle means farther.'),{c,g,w,h,d}=M;$('mg').querySelector('.bar i').style.width='100%';$('mf').textContent='Tap the patch she is pointing to.';$('mx').textContent='Skip';
+ const wide=w>h*1.15,cw=wide?w*.44:w,ch=wide?h:h*.42,mw=w-(wide?cw:0),mh=wide?h:h-ch,ox=wide?cw:0,oy=wide?0:ch,cxm=ox+mw/2,cym=oy+mh*.5,R=Math.min(mw,mh)*.37,sun=Math.random()*6.283;
+ const n=6,base=Math.random()*6.28,nm=['Clover field','Orchard','River bank','Old pasture','Church yard','Beaver meadow'].sort(()=>Math.random()-.5);const ps=Array.from({length:n},(_,i)=>{const pair=i===5;const a=base+(pair?.12:i*6.283/5+(Math.random()-.5)*.45),q=i===0?.9:pair?.42:(.5+Math.random()*.5);return{a,q,n:nm[i],x:cxm+Math.cos(a)*R*q,y:cym+Math.sin(a)*R*q}});
+ const goal=ps[Math.random()<.5?[0,5][Math.random()*2|0]:1+(Math.random()*4|0)],rel=goal.a-sun,dur=.6+goal.q*1.7;let end=false,picked=null,t0=performance.now();
+ const leg=()=>{};
+ function fr(n){if(end)return;g.setTransform(d,0,0,d,0,0);const t=(n-t0)/1000;
+  // comb
+  g.fillStyle='#8f5a1f';g.fillRect(0,0,cw,ch);const r=11;for(let j=0,y=0;y<ch+r;y+=r*1.5,j++)for(let x=j%2?r*.87:0;x<cw+r;x+=r*1.74){hex(g,x,y,r*.92);g.fillStyle=(j*7+(x|0))%5?'#c98f3c':'#b67c2c';g.fill()}
+  const px=cw/2,py=ch*.52,ln=Math.min(cw,ch)*.2*(.6+goal.q*.6),dir=rel-Math.PI/2,cyc=dur+1.5,ph=t%(cyc*2),side=ph<cyc?1:-1,p=ph%cyc;
+  g.strokeStyle='#ffffff66';g.lineWidth=2;g.setLineDash([5,6]);g.beginPath();g.moveTo(px,ch-14);g.lineTo(px,34);g.stroke();g.setLineDash([]);g.font='700 15px Figtree,sans-serif';g.textAlign='center';
+  const ax=px-Math.cos(dir)*ln,ay=py-Math.sin(dir)*ln,bx=px+Math.cos(dir)*ln,by=py+Math.sin(dir)*ln;let x,y,a;
+  if(p<dur){const k=p/dur;x=ax+(bx-ax)*k;y=ay+(by-ay)*k;const wg=Math.sin(t*(calm?12:46));a=dir+wg*.3;x+=-Math.sin(dir)*wg*3;y+=Math.cos(dir)*wg*3;g.strokeStyle='#fff3c4';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(ax,ay);g.lineTo(x,y);g.stroke()}
+  else{const k=(p-dur)/1.5,q=Math.PI*k,l=ln;const u1=Math.cos(q)*l,v1=Math.sin(q)*l*.85*side;x=px+Math.cos(dir)*u1-Math.sin(dir)*v1;y=py+Math.sin(dir)*u1+Math.cos(dir)*v1;a=dir+side*(Math.PI/2+q-Math.PI*.0)}
+  for(let i=0;i<9;i++){const q=i*.7+.3;bee(g,px+Math.cos(q)*ln*2.15,py+Math.sin(q)*Math.min(ln*2,ch*.33),q+Math.PI,20,{})}bee(g,x,y,a,30,{});g.fillStyle='#3b2108';g.fillRect(0,0,cw,28);g.fillRect(0,ch-28,cw,28);g.fillStyle='#ffe9b8';g.fillText('Up = toward the sun',px,19);g.fillText(p<dur?'Waggle '+p.toFixed(1)+' s':'Circling back',px,ch-9);
+  // map
+  g.fillStyle='#7fb24a';g.fillRect(ox,oy,mw,mh);g.fillStyle='#94c25c';g.beginPath();g.arc(cxm,cym,R*1.06,0,7);g.fill();g.fillStyle='#a6cf6c';g.beginPath();g.arc(cxm,cym,R*.55,0,7);g.fill();g.strokeStyle='#5fa9d6';g.lineWidth=9;g.beginPath();g.moveTo(ox-5,oy+mh*.8);g.bezierCurveTo(ox+mw*.3,oy+mh*.6,ox+mw*.6,oy+mh*1.02,ox+mw+5,oy+mh*.84);g.stroke();
+  const sx=cxm+Math.cos(sun)*R*1.12,sy=cym+Math.sin(sun)*R*1.12;g.strokeStyle='#fff3b8';g.lineWidth=2;g.setLineDash([3,6]);g.beginPath();g.moveTo(cxm,cym);g.lineTo(sx,sy);g.stroke();g.setLineDash([]);g.fillStyle='#ffd21f';g.beginPath();g.arc(sx,sy,15,0,7);g.fill();g.strokeStyle='#ffd21f';g.lineWidth=3;for(let i=0;i<8;i++){const q=i*.785;g.beginPath();g.moveTo(sx+Math.cos(q)*18,sy+Math.sin(q)*18);g.lineTo(sx+Math.cos(q)*24,sy+Math.sin(q)*24);g.stroke()}
+  g.fillStyle=S.paint;g.fillRect(cxm-10,cym-10,20,20);g.fillStyle='#fff';g.fillRect(cxm-12,cym-14,24,5);
+  for(const o of ps){const ok=picked&&o===goal,bad=picked===o&&o!==goal;g.fillStyle=ok?'#fff':bad?'#a3122a':'#6d3fa8';for(let i=0;i<7;i++){g.beginPath();g.arc(o.x+Math.cos(i*.9)*(i?9:0),o.y+Math.sin(i*.9)*(i?9:0),6,0,7);g.fill()}g.font='700 14px Figtree,sans-serif';g.lineWidth=4;g.strokeStyle='#eaf6d8';const tx=clamp(o.x,ox+52,ox+mw-52);g.strokeText(o.n,tx,o.y+29);g.fillStyle='#1e2f10';g.fillText(o.n,tx,o.y+29)}
+  if(picked){g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.moveTo(cxm,cym);g.lineTo(goal.x,goal.y);g.stroke()}
+  requestAnimationFrame(fr)}
+ const fin=async m=>{end=true;c.onpointerdown=null;$('mx').onclick=null;$('mg').hidden=true;$('mx').textContent='Close up';say(S,m);draw();await sheet('The dance floor',P(m),['Good']);done()};
+ c.onpointerdown=e=>{if(picked)return;const b=c.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,o=ps.map(q=>[Math.hypot(q.x-x,q.y-y),q]).sort((a,b)=>a[0]-b[0])[0];if(o[0]>44)return;picked=o[1];const near=picked!==goal&&Math.abs(Math.atan2(Math.sin(picked.a-goal.a),Math.cos(picked.a-goal.a)))<.3;let msg;
+  if(picked===goal){S.dance=.4;S.stat.dances++;ding(523,659,784,1046);msg=`You read it right: ${goal.n.toLowerCase()}. You mowed a path and moved the water nearby. Expect about 40% more nectar over the next two weeks.`}else if(near){S.dance=.15;ding(440,523);msg=`Right direction, wrong distance. It was the ${goal.n.toLowerCase()}. That still helps: about 15% more nectar.`}else{S.dance=.001;ding(220);msg=`She was dancing for the ${goal.n.toLowerCase()}. No bonus this time, though the bees found it without you.`}
+  $('mf').textContent=picked===goal?'Yes!':'It was the '+goal.n.toLowerCase()+'.';setTimeout(()=>fin(msg),1500)};
+ $('mx').onclick=()=>{if(!picked){S.dance=.001;fin('You watched for a while and let her get on with it.')}};requestAnimationFrame(fr)})}
+
+// ---------- endings ----------
+const RIB=[['spring','Made it to spring',Y=>Y.over==='year'],['y2','Two winters in a row',Y=>Y.over==='year'&&Y.yr>=2],['y5','Five winters in a row',Y=>Y.over==='year'&&Y.yr>=5],['yard','Four hives alive in spring',Y=>Y.over==='year'&&living(Y).length>=4],['full','Six hives alive in spring',Y=>Y.over==='year'&&living(Y).length>=6],['noloss','Three or more hives and no losses',Y=>Y.over==='year'&&Y.hives.length>=3&&living(Y).length===Y.hives.length],['strong','Boomer: 45 thousand bees and brood in one hive',Y=>Y.over==='year'&&living(Y).some(h=>h.adults+h.brood>=45)],['honey','Sixty pounds in one year',Y=>Y.harvYr>=60],['ton','Five hundred pounds in all',Y=>Y.harvested>=500],['fair','Blue ribbon honey',Y=>Y.stat.fair],['noswarm','A year without a swarm',Y=>Y.over==='year'&&!Y.stat.swarms],['dance','Read three dances',Y=>Y.stat.dances>=3],['queen','Found the queen three times',Y=>Y.stat.found>=3],['hard','Survived an old-time winter',Y=>Y.over==='year'&&(Y.year==='hard'||Y.year==='master')],['master','Wintered bees with no help at all',Y=>Y.over==='year'&&Y.year==='master'],['nochem','A year without a mite treatment',Y=>Y.over==='year'&&!Y.stat.treats],['proj','Finished three homestead projects',Y=>Object.keys(Y.proj).length>=3],['trees','Harvested under your own basswoods',Y=>grown(Y,'bass',3)&&Y.over==='year'&&Y.harvYr>=30],['orchard','Pollinated the orchard with three hives',Y=>Y.stat.orchard>=3],['bred','Put a queen you raised in a hive',Y=>Y.stat.bred],['foul','Beat foulbrood and reached spring',Y=>Y.over==='year'&&Y.stat.foul],['wax','Sold a dozen pairs of candles',Y=>Y.stat.wax>=12],['comb','Fifty pounds of comb honey',Y=>Y.stat.comb>=50],['bear','Lost to a bear and still lived',Y=>Y.over==='year'&&Y.stat.bear]];
+const WHY={foul:['Foulbrood took them','American foulbrood kills young bees in their cells. The spores last for decades and travel on shared frames, robber bees and used boxes.','Look at the brood often. If caps are sunken, do the matchstick test that day, and burn or shake the hive before it spreads.'],mites:['Mites did this','The colony looked strong in August while the mites were still multiplying. The bees raised that fall carried viruses, and they could not live long enough to reach spring.','Do a mite wash in July and again in September. Treat when it reaches 3%, then use oxalic acid in December, when there is no brood.'],hunger:['They starved','A colony burns through most of its honey after New Year, when the queen starts laying again and nothing is in bloom.','Aim for 75 lb by late October. Go easy on fall harvests, feed syrup while it is warm, and add sugar bricks from January on.'],cold:['The cluster was too small','Bees survive cold as a ball, shivering together. A small or damp cluster cannot hold its heat.','Go into winter with more bees, wrap the hive in October and keep the entrance clear.'],queen:['They lost their queen','Without a laying queen, no new bees replace the old ones. The colony faded.','When you see no eggs, act within two weeks. A bought queen costs less than a lost hive.'],bear:['Trouble in the yard finished them','Bears, skunks and bad luck took more bees than they could replace.','In New Hampshire, the fence is not optional. Buy it before late August.']};
+function chart(o){const H=o.hist,w=340,h=150,x=i=>8+i*(w-16)/24,line=(k,max)=>H.map((p,i)=>`${i?'L':'M'}${x(p.t).toFixed(1)} ${(h-18-clamp(p[k]/max,0,1)*(h-42)).toFixed(1)}`).join('');const mm=Math.max(10,Math.min(30,...[Math.max(...H.map(p=>p.m))])),pk=H.reduce((a,b)=>b.a>a.a?b:a),lm=H[H.length-1];
+ return`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Bees, honey and true mite level over the year"><rect width="${w}" height="${h}" fill="#33200a"/><path d="${line('h',130)}" fill="none" stroke="#ffc22e" stroke-width="3"/><path d="${line('a',60)}" fill="none" stroke="#fff" stroke-width="3"/><path d="${line('m',mm)}" fill="none" stroke="#ff7a86" stroke-width="3"/><g font-family="Figtree,sans-serif" font-size="11" fill="#fff"><text x="8" y="${h-4}">May</text><text x="${x(6)}" y="${h-4}">Aug</text><text x="${x(12)}" y="${h-4}">Nov</text><text x="${x(18)}" y="${h-4}">Feb</text><text x="8" y="14" font-weight="700">Bees</text><text x="42" y="14" font-weight="700" fill="#ffc22e">Honey</text><text x="84" y="14" font-weight="700" fill="#ff9aa3">Mites, the true count (peak ${Math.max(...H.map(p=>p.m)).toFixed(0)}%)</text></g></svg>`}
+const MULT={kind:.75,real:1,hard:1.4,master:2};
+const ORD=['','one','two','three','four','five','six','seven','eight','nine','ten'],yrs=n=>ORD[n]||n;
+function ribbons(){const got=store.get('ribbons',{}),f=RIB.filter(r=>r[2](Y)&&!got[r[0]]);f.forEach(r=>got[r[0]]=1);store.set('ribbons',got);return f.length?`<p><b>New ribbon${f.length>1?'s':''}:</b> ${f.map(x=>esc(x[1])).join('; ')}.</p>`:''}
+function endRun(){const n=Y.points+purse(Y),b=store.get('best2',null),top=!b||n>b.n;if(top)store.set('best2',{n,y:Y.yr});store.set('game',null);return{n,top}}
+// One place for the end of every year. A yard saved here reopens here.
+async function finish(){view='game';const s=yearScore(Y),win=Y.over==='year';if(!Y.scored){Y.points+=Math.round(s.total*MULT[Y.year]);Y.scored=1}const rb=ribbons();save();
+ const wake=NUC+(Y.hives.length?0:kitCost(Y)),worth=Math.floor(Y.cash+Y.pantry*PRICE);
+ const status=h=>h.dead?'Lost: '+{mites:'mites',hunger:'starved',cold:'cold and damp',queen:'no queen',bear:'yard trouble',foul:'foulbrood'}[cause(h)]:(h.adults+h.brood>=45?'Booming':h.adults+h.brood>=22?'Strong':'Small')+`, ${Math.round(h.adults)}k bees`+(h.queen.on?'':', no queen');
+ const roll=Y.hives.map(h=>`<div class="row"><span>${esc(h.name)}</span><b>${status(h)}</b></div>`).join('');
+ const nums=`<div class="row"><span>Honey harvested this year</span><b>${Math.round(Y.harvYr)} lb</b></div><div class="row"><span>Year ${Y.yr} points</span><b>${Math.round(s.total*MULT[Y.year])}</b></div>`;
+ const pic=`<div class="chs" id="cs">${Y.hives.length>1?Y.hives.map((h,i)=>`<button data-i="${i}" aria-pressed="${!i}">${esc(h.name)}</button>`).join(''):''}</div><div id="cp">${Y.hives[0]?chart(Y.hives[0]):''}</div>`;
+ const wire=()=>{$('cs').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('cs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('cp').innerHTML=chart(Y.hives[+b.dataset.i])}};
+ if(win){fx='party';draw();ding(523,659,784,1046,1318);const n=s.n,lost=Y.hives.length-n,q=living(Y).some(h=>h.queen.on);
+  const p=sheet('Congratulations! Your bees made it',P(n===1&&!lost?`The first dandelion opened by the barn, and there is a bee on it. She is one of ${living(Y)[0].name}'s. That is ${yrs(Y.yr)} winter${Y.yr>1?'s':''} behind you.`:lost?`${n} of ${Y.hives.length} hives came through the winter. Good beekeepers lose some every year.`:`All ${yrs(n)} hives came through the winter. Edna drove over just to look.`)+(q?'':P('There is no laying queen left, though. Buy one the minute May arrives.'))+roll+nums+rb+pic,[`Start year ${yrs(Y.yr+1)}`,'Retire and take your score']);wire();const i=await p;fx='';
+  if(i===0){delete Y.scored;const at=TIERS.indexOf(Y.year),up=TIERS[at+1],dn=TIERS[at-1],o=[];if(up)o.push(up);o.push(Y.year);if(dn)o.push(dn);const c=await sheet('What kind of year?',o.map(k=>`<div class="row"><b style="text-align:left;flex:0 0 110px">${YEARS[k].name}</b><span>${YEARS[k].line}</span></div>`).join('')+P('Harder years are worth more points.'),o.map(k=>k===Y.year?`Same again: ${YEARS[k].name.toLowerCase()}`:`${k===up?'Step up':'Ease off'}: ${YEARS[k].name.toLowerCase()}`));Y.year=o[c];
+  nextYear(Y);pickHive(Y.sel);tab='yard';every=false;draw();save();const old=living(Y).filter(h=>h.queen.age>=2).map(h=>h.name);
+   await sheet('Year '+Y.yr,P(`May again. ${living(Y).length===1?living(Y)[0].name+' starts':'Your hives start'} the year bigger than any new colony, so watch for swarms and think about splitting.`)+(old.length?P(`Aging queens: ${old.join(', ')}. They lay less each year.`):'')+P('Winter wraps, mouse guards and entrance reducers are back in the shed. Putting them on again is free.')+`<div class="edna"><b>Edna, from down the road</b>${esc(edna())}</div>`,['Get to work']);busy=false;return}
+  return retire()}
+ ding(330,262,196);const h0=Y.hives.slice().sort((a,b)=>(b.diedAt||0)-(a.diedAt||0))[0],w=WHY[h0?cause(h0):'foul'],ok=worth>=wake;
+ const p=sheet(w[0],P(`${Y.hives.length>1?'The last hive':'The hive'} ${h0?'went quiet':'was burned'} in ${T[clamp(Y.t-1,0,23)].name.replace(/^[EL]/,m=>m.toLowerCase())}. ${w[1]}`)+`<div class="edna"><b>Edna says</b>${esc(w[2])} ${ok?'Every one of us has stood where you are. Boxes and comb are worth saving, so start again in May.':''}</div>`+(Y.hives.length>1?roll:'')+nums+rb+pic,ok?[`Buy new bees in May ($${wake})`,'Retire and take your score']:['Take your score']);if(Y.hives.length)wire();const i=await p;
+ if(ok&&i===0){const st=h0?.stock||'italian',nm=h0?.name,pc=h0?.paint;while(Y.cash<wake&&Y.pantry>0){Y.pantry=Math.max(0,Y.pantry-1);Y.cash+=PRICE}delete Y.scored;nextYear(Y);const h=addHive(Y,{stock:st,paint:pc},NUC+kitCost(Y));if(nm)h.name=nm;Y.time=hours(0,1,Y.year);pickHive(h.id);tab='boxes';draw();save();await sheet('Year '+Y.yr,P(`A new colony is in the yard, and they are already cleaning up the old comb.${Y.frames>0?` You have ${Math.round(Y.frames)} lb of saved honey frames to feed them.`:''}`)+`<div class="edna"><b>Edna, from down the road</b>${esc(EDNA[0]+' '+FLAV[Y.flavor].say)}</div>`,['Get to work']);busy=false;return}
+ return retire()}
+async function retire(){const n=Y.points,e=endRun();fx='';await sheet('Your beekeeping years',`<div class="row"><span>Years kept</span><b>${Y.yr}</b></div><div class="row"><span>Honey harvested in all</span><b>${Math.round(Y.harvested)} lb</b></div><div class="row"><span>Points from every year</span><b>${n}</b></div><div class="row"><span>Cash and pantry</span><b>${purse(Y)}</b></div><div class="row"><b>Final score</b><b>${e.n}${e.top?', your best yet':''}</b></div>`,['Back to the title screen']);busy=false;title()}
+
+// ---------- title and notebook ----------
+$('bn').onclick=async()=>{if(busy||!Y)return;busy=true;const log=Y.log.slice().reverse();const i=await sheet('Notebook',`<div class="edna"><b>Edna, from down the road</b>${esc(edna())}</div><p class="lg">Year ${Y.yr}. ${esc(YEARS[Y.year].name)}, ${esc(FLAV[Y.flavor].name.replace(/^A/,'a'))}. ${Math.round(Y.harvested)} lb harvested in all. In the shed: ${Y.shed} supers, ${Y.spare} deeps, ${Math.round(Y.frames)} lb of honey frames, ${Y.wax.toFixed(1)} lb of wax.${Y.qr?` Queens from ${esc(Y.qr.from)} are on the way.`:''}</p>`+(Y.years.length?`<div class="yh">${Y.years.map(o=>`<div class="row"><span>Year ${o.y}. ${FLAV[o.f].name}</span><b>${o.lb} lb, ${o.n} of ${o.n+o.lost} hives</b></div>`).join('')}</div>`:'')+(log.length?log.map(l=>`<div class="row" style="justify-content:flex-start"><b style="flex:0 0 84px;text-align:left">${T[Math.min(l.t,23)].name.replace('September','Sept').replace('November','Nov').replace('December','Dec').replace('February','Feb')}${l.y&&Y.yr>1?`<br>Year ${l.y}`:''}</b><span>${Y.hives.length>1&&l.h?`<b>${esc(l.h)}.</b> `:''}${esc(l.m)}</span></div>`).join(''):P('Nothing written yet.')),['Back to the bees','Leave for the title screen']);busy=false;if(i===1){save();title()}};
+$('shop').onclick=async()=>{if(busy||!Y||Y.over)return;busy=true;try{await stand()}finally{busy=false;draw();save()}};
+$('bs').onclick=()=>{on=!on;$('bs').setAttribute('aria-pressed',on);$('bs').textContent=on?'Sound on':'Sound';sound()};
+function title(){view='title';fx='';root.dataset.s='summer';$('ti').hidden=false;$('app').inert=true;$('app').style.gridTemplate='max(230px,46vh) minmax(0,1fr)/minmax(0,1fr)';$('panel').hidden=true;$('top').hidden=true;$('ti').scrollTop=0;const sv=migrate(store.get('game',null));
+ $('cont').hidden=!sv;if(sv)$('cont').textContent=sv.over?`Continue: end of year ${sv.yr}`:`Continue year ${sv.yr}, ${T[Math.min(sv.t,23)].name.replace(/^[EL]/,m=>m.toLowerCase())}`;$('start').className=$('cont').hidden?'big':'gh';
+ const o=(el,m,k)=>{el.innerHTML=Object.entries(m).map(([i,v])=>`<button data-i="${i}" aria-pressed="${pick2[k]===i}"><b>${v.name}</b><span>${v.line}</span></button>`).join('')};o($('os'),STOCKS,'stock');o($('oy'),YEARS,'year');
+ $('pt').innerHTML=PAINT.map((p,i)=>`<button data-i="${i}" aria-label="${p[0]}" aria-pressed="${pick2.paint===i}" style="background:${p[1]}"></button>`).join('');
+ const got=store.get('ribbons',{}),b=store.get('best2',null),b1=store.get('best',0);$('best').textContent=b?`Best score: ${b.n}, over ${b.y} year${b.y>1?'s':''}`:b1?`Best one-year score: ${b1}`:'None yet. A first hive rarely makes it. Neither did Edna’s.';$('rb').innerHTML=RIB.map(r=>`<li class="${got[r[0]]?'':'no'}">${r[1]}</li>`).join('');requestAnimationFrame(size)}
+const opt=(el,k,num)=>$(el).onclick=e=>{const b=e.target.closest('button');if(!b)return;pick2[k]=num?+b.dataset.i:b.dataset.i;store.set('pick',pick2);const y=$('ti').scrollTop;title();$('ti').scrollTop=y;$(el).querySelector(`[data-i="${b.dataset.i}"]`).focus({preventScroll:true})};opt('os','stock');opt('oy','year');opt('pt','paint',1);
+function begin(y,resume){Y=y;view='game';fx='';every=false;pickHive(Y.sel??Y.hives[0]?.id);tab=resume?tab:'boxes';$('ti').hidden=true;$('app').inert=false;$('app').style.gridTemplate='';$('panel').hidden=false;$('top').hidden=false;draw();size();save();if(on)sound();
+ if(resume&&Y.over){busy=true;finish();return}
+ if(!resume){busy=true;sheet('Early May',`<p>Eleven thousand bees and one queen arrived this morning. Each turn is two weeks, and you have about three hours of bee work in it.</p><p>The scale under the hive always tells you its weight. Everything else, you have to open up and find out. Get them through winter, and you can grow this into a whole yard.</p><div class="edna"><b>Edna, from down the road</b>${esc(EDNA[0])}</div>`,['Get to work']).then(()=>{busy=false})}}
+$('start').onclick=()=>begin(newGame(pick2.stock,pick2.year,Math.random()*2**31|0,PAINT[pick2.paint][1]));
+$('cont').onclick=()=>{const s=migrate(store.get('game',null));s?begin(s,true):title()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mg').hidden)$('mx').click()});
+let booted=false;function boot(d){if(booted)return;booted=true;const o=migrate(d&&d.S);o?begin(o,true):title();requestAnimationFrame(frame)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S:view==='game'&&!busy?Y:store.get('game',null)}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body></html>
