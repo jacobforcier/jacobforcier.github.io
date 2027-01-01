@@ -10,6 +10,7 @@
 @font-face{font-family:Caprasimo;src:url(assets/caprasimo.woff2);font-display:swap}
 @font-face{font-family:Alfa;src:url(assets/alfa.woff2);font-display:swap}
 @font-face{font-family:Federo;src:url(assets/federo.woff2);font-display:swap}
+@font-face{font-family:Saira;src:url(assets/saira-stencil.woff2);font-display:swap}
 @font-face{font-family:Figtree;src:url(assets/figtree.woff2);font-weight:300 900;font-display:swap}
 *{box-sizing:border-box;margin:0}
 body{min-height:100vh;background:#7b1e2e;color:#ffe9cd;font:16px/1.4 Figtree,system-ui,sans-serif}
@@ -27,7 +28,7 @@ a:active .box{transform:translateY(-10px)}
 a:focus-visible{outline:3px solid #ffe9cd;outline-offset:-3px}
 .box b{position:absolute;left:0;right:0;font-weight:400;padding:0 8px 0 16px;line-height:1;z-index:1}
 .box img{position:absolute;inset:0 0 0 7px;width:calc(100% - 7px);height:100%;object-fit:cover;object-position:28% 100%}
-.plank{display:block;height:16px;background:#e2b273;border-bottom:5px solid #a8713a;position:relative;box-shadow:0 10px 14px -6px #0006}
+.plank{display:block;height:21px;background:#e2b273;border-bottom:5px solid #a8713a;position:relative;box-shadow:0 10px 14px -6px #0006}
 .tag{display:block;padding:16px 14px 0 10%;font-size:15px}
 .tag strong{display:block;font-size:17px}
 .ow b{top:7%;font-family:Caprasimo,serif;font-size:14cqw;color:#2b1a06}
@@ -37,6 +38,10 @@ a:focus-visible{outline:3px solid #ffe9cd;outline-offset:-3px}
 @media (min-width:900px){ul{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .di b{bottom:9%;font-family:Federo,serif;font-size:17cqw;color:#f2f0e6}
 .va b{top:5%;font-family:Chango,sans-serif;font-size:12cqw;color:#fff;-webkit-text-stroke:1.9cqw #2b1a3d;paint-order:stroke fill}
+.rr b{top:6%;font-family:Saira,sans-serif;font-size:15cqw;color:#241f1a}
+/* Run the shelf to the edge when the last row isn't full */
+ul{overflow-x:clip}
+li:last-child .plank::after{content:"";position:absolute;box-sizing:border-box;left:100%;top:0;width:100vw;height:21px;background:inherit;border-bottom:inherit}
 @media (prefers-reduced-motion:reduce){.box{transition:none}}
 </style></head><body><main>
 <header><h1>Jake’s Game Shelf</h1><p>Homemade games. Tap a box to play.</p></header>
@@ -45,4 +50,5 @@ a:focus-visible{outline:3px solid #ffe9cd;outline-offset:-3px}
 <li><a href="/Odd-relatives/"><span class="box or"><b aria-hidden="true">Odd Relatives</b><svg viewBox="6 6 52 72" aria-hidden="true"><path d="M20 44l-8 32 10-5 7 7 4-30zM44 44l8 32-10-5-7 7-4-30z" fill="#d04a14"/><g fill="#c42a12"><circle cx="49.0" cy="32.0" r="6.5"/><circle cx="46.7" cy="40.5" r="6.5"/><circle cx="40.5" cy="46.7" r="6.5"/><circle cx="32.0" cy="49.0" r="6.5"/><circle cx="23.5" cy="46.7" r="6.5"/><circle cx="17.3" cy="40.5" r="6.5"/><circle cx="15.0" cy="32.0" r="6.5"/><circle cx="17.3" cy="23.5" r="6.5"/><circle cx="23.5" cy="17.3" r="6.5"/><circle cx="32.0" cy="15.0" r="6.5"/><circle cx="40.5" cy="17.3" r="6.5"/><circle cx="46.7" cy="23.5" r="6.5"/><circle cx="32" cy="32" r="19"/></g><circle cx="32" cy="32" r="15.5" fill="#fffdf6"/><polygon points="32.0,21.5 34.7,28.8 42.5,29.1 36.4,33.9 38.5,41.4 32.0,37.1 25.5,41.4 27.6,33.9 21.5,29.1 29.3,28.8" fill="#c42a12"/></svg></span><span class="plank"></span><span class="tag"><strong>Odd Relatives</strong>Bet play chips on your own family. Grown-ups, with a join code.</span></a></li>
 <li><a href="dial-and-ink/"><span class="box di"><b aria-hidden="true">Dial &amp; Ink</b><img src="assets/dial-and-ink.jpg" alt=""></span><span class="plank"></span><span class="tag"><strong>Dial &amp; Ink</strong>Run, jump and freeze time as a wind-up watch. One player.</span></a></li>
 <li><a href="van/"><span class="box va"><b aria-hidden="true">Everybody<br>in the Van</b><img src="assets/van.jpg" alt=""></span><span class="plank"></span><span class="tag"><strong>Everybody in the Van</strong>Dress the kids and load the van before you’re late. One player.</span></a></li>
+<li><a href="/Forcier-Christmas-/rubble/"><span class="box rr"><b aria-hidden="true">Rubble Row</b><img src="assets/rubble-row.jpg" alt=""></span><span class="plank"></span><span class="tag"><strong>Rubble Row</strong>Old-school shootout in a ruined city. One on one across two phones, or practice against a bot.</span></a></li>
 </ul></main></body></html>
