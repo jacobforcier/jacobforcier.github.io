@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Milk Run</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="Race your own car down your own streets. Beat the GPS to the store.">
+<meta name="theme-color" content="#1b49ad">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b49ad'/%3E%3Cpath d='M9 13l3-7h8l3 7v14H9z' fill='%23fff'/%3E%3Cpath d='M9 17h14v5H9z' fill='%23e5322d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="c"></canvas>
+
+<div id="menu"><div class="col">
+  <header><h1>Milk Run</h1><p>Your car. Your streets. Beat the GPS.</p></header>
+  <div id="stage"></div>
+  <div class="garage">
+    <button id="carPrev" aria-label="Previous car">‹</button>
+    <div><strong id="carName"></strong><span id="carSpec"></span></div>
+    <button id="carNext" aria-label="Next car">›</button>
+  </div>
+  <div class="garlinks"><button id="carEdit">Edit this car</button><button id="carAdd">Add a car</button></div>
+  <section class="card">
+    <form id="fromF" class="place"><label for="from">From</label><div><input id="from" placeholder="Your address" autocomplete="off" enterkeyhint="search"><button>Find</button></div></form>
+    <button id="here" class="link">Use where I am now</button>
+    <div id="fromR" class="results"></div>
+    <form id="toF" class="place"><label for="to">To</label><div><input id="to" placeholder="The supermarket" autocomplete="off" enterkeyhint="search"><button>Find</button></div></form>
+    <div id="toR" class="results"></div>
+    <div class="seg" id="cond" role="group" aria-label="Conditions"><button data-c="clear">Clear</button><button data-c="night">Night</button><button data-c="snow">Snow</button></div>
+    <button id="go" class="big" disabled>Race it</button>
+    <p id="msg" role="status"></p>
+  </section>
+  <section id="savedWrap"><h2>Your routes</h2><div id="saved"></div></section>
+  <button id="demo" class="link light">Or try the made-up sample town</button>
+  <footer>Your addresses and times are saved only in this browser. To build a route, the addresses are sent to OpenStreetMap's free search and directions services.<br>Race it here. Drive it normally.<br>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Directions by <a href="https://project-osrm.org/">OSRM</a>, search by Nominatim and <a href="https://photon.komoot.io/">Photon</a>, hills from <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> (USGS and others).</footer>
+</div></div>
+
+<dialog id="carDlg"><form method="dialog" id="carForm">
+  <h2>Your car</h2>
+  <label>Name<input id="cName" maxlength="24" placeholder="The family van" required></label>
+  <label>Shape<select id="cBody"><option value="minivan">Minivan</option><option value="sedan">Sedan</option><option value="suv">SUV</option><option value="pickup">Pickup</option><option value="hatch">Hatchback</option><option value="wagon">Wagon</option></select></label>
+  <label>Color<input id="cColor" type="color"></label>
+  <div class="two"><label>Horsepower<input id="cHp" type="number" inputmode="numeric" min="40" max="900" required></label><label>Weight (lb)<input id="cLb" type="number" inputmode="numeric" min="1200" max="9000" required></label></div>
+  <div class="row"><button type="button" id="cDel" class="link">Remove</button><button type="button" id="cCancel">Cancel</button><button type="submit" class="ok">Save</button></div>
+</form></dialog>
+
+<div id="load" hidden><div><h2>Building your streets</h2><p id="loadMsg"></p><i><b id="bar"></b></i></div></div>
+
+<div id="hud" hidden>
+  <div id="turn"><svg viewBox="0 0 24 24" id="arrow"><path d="M12 3l6 7h-4v11h-4V10H6z" fill="currentColor"/></svg><div><strong id="tDist"></strong><span id="tName"></span></div></div>
+  <div id="clock"><strong id="time">0:00.0</strong><span id="delta"></span></div>
+  <canvas id="mini" width="220" height="220"></canvas>
+  <div id="street"></div>
+  <div id="speed"><strong id="mph">0</strong><span>mph</span></div>
+  <div id="big"></div>
+  <div id="tools"><button id="bPause" aria-label="Pause">II</button><button id="bCam">View</button><button id="bReset">Reset</button></div>
+  <div id="touch"><div id="steer"><i id="knob"></i></div><div id="pedals"><button id="pDrift">Drift</button><button id="pBrake">Brake</button><button id="pGas">Gas</button></div></div>
+</div>
+
+<div id="pause" class="over" hidden><div class="panel"><h2>Paused</h2><button class="big" id="resume">Keep going</button><button id="restart">Start over</button><button id="mute">Sound: on</button><button id="quit">Back to the garage</button><p class="keys">Arrows or WASD to drive, Space to drift, R to reset, C for view</p></div></div>
+
+<div id="done" class="over" hidden><div id="receipt"></div><div class="after"><button class="big" id="again">Race again</button><button id="swap">Race the trip back</button><button id="quit2">Garage</button></div></div>
+<script src="three.min.js"></script><script src="world.js"></script><script src="game.js"></script>
+</body></html>

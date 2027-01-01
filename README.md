@@ -7,6 +7,8 @@ Home page for the games, served by GitHub Pages at https://jacobforcier.github.i
 - `dial-and-ink/`: Dial & Ink
 - `van/`: Everybody in the Van (`three.min.js` is the three.js 0.159 library, MIT license)
 - `rubble-row/`: Rubble Row, a single built file. This is the main copy; it moved here from `rubble/` in the `Forcier-Christmas-` repo on Jan 1, 2027.
+- `milk-run/`: Milk Run, a racing game on real streets. `world.js` downloads the map and builds the 3D town, `game.js` is the garage, driving and results, `three.min.js` is three.js 0.159 (MIT). Nobody's address is in the code: routes stay in each player's browser.
+  - Uses free public services with fair-use limits: OpenStreetMap Nominatim and Photon (search), OSRM (directions), Overpass (streets and buildings), AWS Terrain Tiles (hills). If the game ever gets popular, those need paid or self-hosted versions.
 - Odd Relatives lives in its own repo and is linked from here.
 
-Each game should save under its own name in browser storage (Overwinter uses `overwinter-`, Dial & Ink `dial-ink`, the van game `van`), because all games here share it.
+Each game should save under its own name in browser storage (Overwinter uses `overwinter-`, Dial & Ink `dial-ink`, the van game `van`, Milk Run `milkrun-`), because all games here share it.
