@@ -121,7 +121,7 @@ let P, me, ghost, gRec, best, traffic, fx, snowP, tSkip = 0, view = store.get('v
 /* the chase camera makes real speeds look slow, so the dial reads what it feels like (true would be 2.237) */
 const MPH = 1.35;
 const COND = { clear: 1, sunset: 1, night: 1, snow: .55 };
-function begin() { world.mend(); for (const l of loose) l.m.parent && l.m.parent.remove(l.m); loose.length = 0;
+function begin() { MR.unzoom && MR.unzoom(); world.mend(); for (const l of loose) l.m.parent && l.m.parent.remove(l.m); loose.length = 0;
   size();
   const W = world, L = W.line, c = cars[ci], q = L[0]; for (const o of [me, ghost, fx, snowP, ...(traffic || []).map(t => t.m)]) if (o) o.parent && o.parent.remove(o);
   me = carMesh(c, false, true); W.scene.add(me); me.rotation.order = 'YXZ';
@@ -288,6 +288,9 @@ function loop(now) { requestAnimationFrame(loop); const dt = last ? Math.min(.1,
 MR.test = { get traffic() { return traffic; }, loose, get me() { return me; }, env: () => envFor(MR.LOOK.clear), car: i => carMesh(cars[i]), async play(d, c) { setCond(c || cond); id = 'test'; data = d; $('menu').hidden = true; $('load').hidden = false; await makeWorld(); $('load').hidden = true; begin(); }, post, set view(v) { view = v; camPos = null; }, get P() { return P; }, get world() { return world; }, get mode() { return mode; }, step, draw, start, setCond, info: () => R.info.render, R, cam };
 showCar(); listSaved(); requestAnimationFrame(loop);
 /* if the phone closed the page in the middle of a load, pick the route back up, once */
+/* no zooming by accident: two fingers on the wheel and pedals isn't a pinch, and quick taps aren't a double tap */
+{ const racing = () => !$('hud').hidden || !$('load').hidden, no = e => { if (racing() && e.cancelable) e.preventDefault(); }, vp = document.querySelector('meta[name=viewport]'), base = vp.content; for (const k of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(k, no, { passive: false }); document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (racing() && !e.target.closest('.over,dialog'))) no(e); }, { passive: false }); let last = 0; document.addEventListener('touchend', e => { const n = performance.now(); if (n - last < 350 && !e.target.closest('button,input,select,a,.over')) no(e); last = n; }, { passive: false });
+  MR.unzoom = () => { if (window.visualViewport && visualViewport.scale > 1.01) { vp.content = base + ',maximum-scale=1'; setTimeout(() => vp.content = base, 400); } }; }
 showQual();
 try { const l = JSON.parse(sessionStorage.getItem('mr-load')); if (l && l.n < 1) { sessionStorage.setItem('mr-load', JSON.stringify({ ...l, n: 1 })); start(l.a, l.b, true, null, l.id); } else if (l) { sessionStorage.removeItem('mr-load'); $('msg').textContent = 'Your phone ran out of room loading that route. Close other tabs and try again.'; } } catch {}
 })();
