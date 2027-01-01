@@ -284,5 +284,6 @@ function loop(now) { requestAnimationFrame(loop); const dt = last ? Math.min(.1,
 MR.test = { get traffic() { return traffic; }, loose, get me() { return me; }, env: () => envFor(MR.LOOK.clear), car: i => carMesh(cars[i]), async play(d, c) { setCond(c || cond); id = 'test'; data = d; $('menu').hidden = true; $('load').hidden = false; await makeWorld(); $('load').hidden = true; begin(); }, post, set view(v) { view = v; camPos = null; }, get P() { return P; }, get world() { return world; }, get mode() { return mode; }, step, draw, start, setCond, info: () => R.info.render, R, cam };
 showCar(); listSaved(); requestAnimationFrame(loop);
 /* if the phone closed the page in the middle of a load, pick the route back up, once */
+showQual();
 try { const l = JSON.parse(sessionStorage.getItem('mr-load')); if (l && l.n < 1) { sessionStorage.setItem('mr-load', JSON.stringify({ ...l, n: 1 })); start(l.a, l.b, true, null, l.id); } else if (l) { sessionStorage.removeItem('mr-load'); $('msg').textContent = 'Your phone ran out of room loading that route. Close other tabs and try again.'; } } catch {}
 })();
