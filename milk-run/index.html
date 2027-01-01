@@ -5,7 +5,7 @@
 <meta name="description" content="Race your own car down your own streets. Beat the GPS to the store.">
 <meta name="theme-color" content="#1b49ad">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b49ad'/%3E%3Cpath d='M9 13l3-7h8l3 7v14H9z' fill='%23fff'/%3E%3Cpath d='M9 17h14v5H9z' fill='%23e5322d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head><body>
 <canvas id="c"></canvas>
 
@@ -30,7 +30,7 @@
   </section>
   <section id="savedWrap"><h2>Your routes</h2><div id="saved"></div></section>
   <button id="demo" class="link light">Or try St. Anselm College to Market Basket</button>
-  <footer>Your addresses and times are saved only in this browser. To build a route, the addresses are sent to OpenStreetMap's free search and directions services.<br>Race it here. Drive it normally.<br>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, tiles by <a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a>. Directions by <a href="https://project-osrm.org/">OSRM</a>, search by Nominatim and <a href="https://photon.komoot.io/">Photon</a>, hills from <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> (USGS and others). Aerial photos: USGS and USDA. Buildings: FEMA USA Structures. Textures and leaves: Poly Haven, ambientCG and ez-tree (<a href="tex/CREDITS.md">credits</a>). Aerial photos and full building data cover the lower 48 states.</footer>
+  <footer>Your addresses and times are saved only in this browser. To build a route, the addresses are sent to OpenStreetMap's free search and directions services.<br>Race it here. Drive it normally.<br>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, tiles by <a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a>. Directions by <a href="https://project-osrm.org/">OSRM</a>, search by Nominatim and <a href="https://photon.komoot.io/">Photon</a>, hills from <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> (USGS and others). Aerial photos: USGS and USDA. Buildings: FEMA USA Structures, the City of Manchester, NH, and NH GRANIT lidar. Textures and leaves: Poly Haven, ambientCG and ez-tree (<a href="tex/CREDITS.md">credits</a>). Aerial photos and full building data cover the lower 48 states.</footer>
 </div></div>
 
 <dialog id="carDlg"><form method="dialog" id="carForm">
@@ -56,8 +56,17 @@
   <div id="touch"><div id="zone"></div><div id="steer"><i id="knob"></i></div><div id="pedals"><button id="pBoost"><span>Boost</span></button><button id="pBrake"><span>Brake</span></button><button id="pGas"><span>Gas</span></button></div></div>
 </div>
 
-<div id="pause" class="over" hidden><div class="panel"><h2>Paused</h2><button class="big" id="resume">Keep going</button><button id="restart">Start over</button><button id="assist"></button><button id="mute">Sound: on</button><button id="quit">Back to the garage</button><p class="how"><b>Drift:</b> tap Brake while you’re turning fast, then hold the turn. Drifting and close passes fill your Boost.</p><p class="keys">Arrows or WASD to drive, Shift to boost, Space for the handbrake, R to reset, C for view</p></div></div>
+<div id="pause" class="over" hidden><div class="panel"><h2>Paused</h2><button class="big" id="resume">Keep going</button><button id="restart">Start over</button><button id="fixHome">Fix the closest house</button><p id="fixMsg" role="status"></p><button id="assist"></button><button id="mute">Sound: on</button><button id="quit">Back to the garage</button><p class="how"><b>Drift:</b> tap Brake while you’re turning fast, then hold the turn. Drifting and close passes fill your Boost.</p><p class="keys">Arrows or WASD to drive, Shift to boost, Space for the handbrake, R to reset, C for view</p></div></div>
 
+<dialog id="homeDlg"><form method="dialog" id="homeForm"><h2>Fix this house</h2><p id="hWhere"></p>
+  <label>Color<input type="color" id="hColor"></label>
+  <label>Stories<select id="hSt"><option value="1">1</option><option value="1.5">1 and a half</option><option value="2">2</option><option value="2.5">2 and a half</option><option value="3">3</option></select></label>
+  <label>Siding<select id="hSide"><option>Vinyl Siding</option><option>Clapboard</option><option>Wood Shingle</option><option value="Brick Veneer">Brick</option></select></label>
+  <label>Roof<select id="hRoof"><option value="Gable/Hip">Peaked</option><option value="Hip">Slopes on all four sides</option><option value="Gambrel">Barn style</option><option value="Mansard">Mansard</option><option>Flat</option></select></label>
+  <label>Which way it faces<select id="hRidge"><option value="">Use the aerial photo</option><option value="front">Peak faces the street</option><option value="side">Long side of the roof faces the street</option></select></label>
+  <label>Front porch<select id="hPorch"><option value="">Use the map</option><option value="none">Just steps</option><option value="small">Small, over the door</option><option value="full">Across the front</option><option value="stack">One on every floor</option></select></label>
+  <label>Attached garage<select id="hGar"><option value="">Use the map</option><option value="0">None</option><option value="1">1 car</option><option value="2">2 cars</option></select></label>
+  <div class="row"><button type="button" id="hUndo" class="link">Undo my changes</button><button type="button" id="hCancel">Cancel</button><button type="submit" class="ok">Save</button></div><p class="how">Saving restarts the race. Your changes stay in this browser.</p></form></dialog>
 <div id="done" class="over" hidden><div id="receipt"></div><div class="after"><button class="big" id="again">Race again</button><button id="swap">Race the trip back</button><button id="quit2">Garage</button></div></div>
-<script src="three.min.js"></script><script src="world.js?v=10"></script><script src="cars.js?v=10"></script><script src="game.js?v=10"></script>
+<script src="three.min.js"></script><script src="world.js?v=11"></script><script src="cars.js?v=10"></script><script src="game.js?v=11"></script>
 </body></html>
