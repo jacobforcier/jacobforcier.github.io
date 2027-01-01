@@ -42,8 +42,14 @@ dialog{margin:auto;border:0;border-radius:16px;padding:18px;width:min(400px,92vw
 dialog h2{margin:0 0 8px}dialog label{display:block;font-weight:700;font-size:15px;margin-bottom:10px}
 dialog input,dialog select{display:block;width:100%;height:46px;margin-top:3px;border:2px solid #b9c6e4;border-radius:10px;padding:0 10px;font-size:16px;background:#fff}dialog input[type=color]{padding:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row{display:flex;justify-content:flex-end;gap:10px;align-items:center}.row .link{margin-right:auto;color:#a3211d}.row button{padding:0 14px}.row .ok{background:var(--blue);color:#fff;border-radius:10px;font-weight:700}
-#load{position:fixed;inset:0;background:var(--blue);display:grid;place-items:center;text-align:center;padding:24px}#load h2{font:400 34px/1.1 Shrik,serif}#load p{min-height:3em}
-#load i{display:block;width:240px;height:10px;background:var(--deep);border-radius:9px;margin:auto;overflow:hidden}#load b{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+#load{position:fixed;inset:0;z-index:5;background:var(--blue);display:grid;place-items:center;text-align:center;padding:24px}#load>div{width:min(360px,100%)}
+#load h2{font:400 27px/1.15 Shrik,serif;min-height:2.4em;margin:20px 0 10px;display:grid;place-items:center;animation:pop .35s ease-out}
+#load p{color:var(--pale);font-size:15px;margin-top:12px}
+.wheel{width:112px;height:112px;display:block;margin:auto;animation:spin .8s linear infinite;will-change:transform}
+.roadline{height:6px;width:220px;margin:-2px auto 0;overflow:hidden;border-radius:3px;background:var(--deep)}.roadline i{display:block;height:100%;width:200%;background:repeating-linear-gradient(90deg,#ffd23e 0 26px,transparent 26px 44px);animation:roll .5s linear infinite;will-change:transform}
+.track{height:10px;background:var(--deep);border-radius:9px;overflow:hidden}#bar{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:0 0;transition:transform .5s}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes roll{to{transform:translateX(-44px)}}@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.wheel{animation-duration:4s}.roadline i,#load h2{animation:none}}
 #hud{position:fixed;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #hud button{pointer-events:auto}
 #turn{position:absolute;display:flex;align-items:center;gap:8px;background:#0c6b3f;border:2px solid #fff;border-radius:10px;padding:6px 12px 6px 8px;max-width:min(46vw,320px)}

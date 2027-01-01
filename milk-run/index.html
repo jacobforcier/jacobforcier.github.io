@@ -5,7 +5,7 @@
 <meta name="description" content="Race your own car down your own streets. Beat the GPS to the store.">
 <meta name="theme-color" content="#1b49ad">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b49ad'/%3E%3Cpath d='M9 13l3-7h8l3 7v14H9z' fill='%23fff'/%3E%3Cpath d='M9 17h14v5H9z' fill='%23e5322d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=8">
 </head><body>
 <canvas id="c"></canvas>
 
@@ -36,13 +36,14 @@
 <dialog id="carDlg"><form method="dialog" id="carForm">
   <h2>Your car</h2>
   <label>Name<input id="cName" maxlength="24" placeholder="The family van" required></label>
+  <label>License plate<input id="cPlate" maxlength="8" placeholder="MILKRUN" autocapitalize="characters"></label>
   <label>Shape<select id="cBody"><option value="minivan">Minivan</option><option value="sedan">Sedan</option><option value="suv">SUV</option><option value="pickup">Pickup</option><option value="hatch">Hatchback</option><option value="wagon">Wagon</option></select></label>
   <label>Color<input id="cColor" type="color"></label>
   <div class="two"><label>Horsepower<input id="cHp" type="number" inputmode="numeric" min="40" max="900" required></label><label>Weight (lb)<input id="cLb" type="number" inputmode="numeric" min="1200" max="9000" required></label></div>
   <div class="row"><button type="button" id="cDel" class="link">Remove</button><button type="button" id="cCancel">Cancel</button><button type="submit" class="ok">Save</button></div>
 </form></dialog>
 
-<div id="load" hidden><div><h2>Building your streets</h2><p id="loadMsg"></p><i><b id="bar"></b></i></div></div>
+<div id="load" hidden><div><svg class="wheel" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#14213d"/><circle cx="50" cy="50" r="33" fill="#fff"/><g fill="#1b49ad"><path id="sp" d="M46 47L43 21q7-3 14 0l-3 26z"/><use href="#sp" transform="rotate(72 50 50)"/><use href="#sp" transform="rotate(144 50 50)"/><use href="#sp" transform="rotate(216 50 50)"/><use href="#sp" transform="rotate(288 50 50)"/></g><circle cx="50" cy="50" r="8" fill="#e5322d"/><path d="M47 3h6v8h-6z" fill="#fff"/></svg><div class="roadline"><i></i></div><h2 id="joke"></h2><div class="track"><b id="bar"></b></div><p id="loadMsg" role="status"></p><p id="slowMsg" hidden>Still going. New routes take the longest, and the next time will be quicker.</p></div></div>
 
 <div id="hud" hidden>
   <div id="turn"><svg viewBox="0 0 24 24" id="arrow"><path d="M12 3l6 7h-4v11h-4V10H6z" fill="currentColor"/></svg><div><strong id="tDist"></strong><span id="tName"></span></div></div>
@@ -58,5 +59,5 @@
 <div id="pause" class="over" hidden><div class="panel"><h2>Paused</h2><button class="big" id="resume">Keep going</button><button id="restart">Start over</button><button id="mute">Sound: on</button><button id="quit">Back to the garage</button><p class="keys">Arrows or WASD to drive, Space to drift, R to reset, C for view</p></div></div>
 
 <div id="done" class="over" hidden><div id="receipt"></div><div class="after"><button class="big" id="again">Race again</button><button id="swap">Race the trip back</button><button id="quit2">Garage</button></div></div>
-<script src="three.min.js"></script><script src="world.js?v=7"></script><script src="game.js?v=7"></script>
+<script src="three.min.js"></script><script src="world.js?v=8"></script><script src="game.js?v=8"></script>
 </body></html>
