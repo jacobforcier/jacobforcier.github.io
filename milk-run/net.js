@@ -11,8 +11,8 @@ MR.board = { get: () => call('mr_board', { p_key: mine() }), post: p => call('mr
 
 /* police chases have a board of their own. */
 MR.chaseBoard = true; MR.chase = { get: () => call('mr_chase_board', { p_key: mine() }), post: p => call('mr_chase_post', { p, p_key: mine() }), remove: id => call('mr_chase_remove', { p_id: id, p_key: mine() }) };
-/* one route a day, and the longest jumps. Off until their tables exist */
-MR.dailyBoard = MR.jumpBoard = false; MR.daily = { get: () => call('mr_daily_board', { p_key: mine() }), post: p => call('mr_daily_post', { p, p_key: mine() }), remove: () => call('mr_daily_remove', { p_key: mine() }) }; MR.jump = { get: () => call('mr_jump_board', { p_key: mine() }), post: p => call('mr_jump_post', { p, p_key: mine() }), remove: id => call('mr_jump_remove', { p_id: id, p_key: mine() }) };
+/* one route a day, and the longest jumps. */
+MR.dailyBoard = MR.jumpBoard = true; MR.daily = { get: () => call('mr_daily_board', { p_key: mine() }), post: p => call('mr_daily_post', { p, p_key: mine() }), remove: () => call('mr_daily_remove', { p_key: mine() }) }; MR.jump = { get: () => call('mr_jump_board', { p_key: mine() }), post: p => call('mr_jump_post', { p, p_key: mine() }), remove: id => call('mr_jump_remove', { p_id: id, p_key: mine() }) };
 /* a neighborhood packed into an invite link. It sits after the #, which browsers never send anywhere */
 MR.invite = { pack: p => '#p=' + b64(new TextEncoder().encode(JSON.stringify([p.id, p.name, p.lat, p.lon]))), open(h) { try { const a = JSON.parse(new TextDecoder().decode(un64(h.slice(3)))); if (!Array.isArray(a) || !/^[a-z0-9]{3,12}$/.test(a[0]) || !(Math.abs(a[2]) < 75) || !(Math.abs(a[3]) <= 180)) return null; return { id: a[0], name: clean(String(a[1])).slice(0, 24) || 'A neighborhood', lat: +(+a[2]).toFixed(3), lon: +(+a[3]).toFixed(3) }; } catch { return null; } } };
 
