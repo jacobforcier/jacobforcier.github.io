@@ -14,7 +14,7 @@
 <meta name="description" content="Race your own car down your own streets. Beat the GPS to the store.">
 <meta name="theme-color" content="#1b49ad">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b49ad'/%3E%3Cpath d='M9 13l3-7h8l3 7v14H9z' fill='%23fff'/%3E%3Cpath d='M9 17h14v5H9z' fill='%23e5322d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 </head><body>
 <canvas id="c"></canvas>
 
@@ -85,16 +85,16 @@
   <label>Front porch<select id="hPorch"><option value="">Use the map</option><option value="none">Just steps</option><option value="small">Small, over the door</option><option value="full">Across the front</option><option value="stack">One on every floor</option></select></label>
   <label>Attached garage<select id="hGar"><option value="">Use the map</option><option value="0">None</option><option value="1">1 car</option><option value="2">2 cars</option></select></label>
   <div class="row"><button type="button" id="hUndo" class="link">Undo my changes</button><button type="button" id="hCancel">Cancel</button><button type="submit" class="ok">Save</button></div><p class="how">Saving restarts the race. Your changes stay in this browser.</p></form></dialog>
-<div id="bust" class="over" role="dialog" aria-label="Arrested" hidden><div class="panel"><h2>You’re arrested</h2><p id="bustWhy"></p><div id="bustList"></div><div id="bustPost"></div><button class="big" id="bustGo">Start over</button><button id="bustRep">Watch the crash again</button><button id="bustQuit">Back to the garage</button></div></div>
+<div id="bust" class="over" role="dialog" aria-label="Arrested" hidden><div class="panel"><h2>You’re arrested</h2><p id="bustWhy"></p><div id="bustList"></div><div id="bustPost"></div><button class="big" id="bustGo">Start over</button><button id="bustRep">Watch it again</button><button id="bustBig">Watch your biggest crash</button><button id="bustQuit">Back to the garage</button></div></div>
 <div id="games" class="over" role="dialog" aria-label="Games" hidden><div class="panel"><h2>Games</h2><button class="gm" id="gTag"><strong>Tag</strong><span id="gTagS"></span></button><button class="gm" id="gCR"><strong>Cops and Robbers</strong><span id="gCRS"></span></button><button class="gm" id="gRace"><strong>Race</strong><span>Whoever joins lines up here. First to a random finish wins.</span></button><button class="gm" id="gCops"><strong>Police chase</strong><span id="gCopsS"></span></button><button id="gStop">Stop this game</button><button id="gNo">Keep cruising</button></div></div>
 <div id="plc" class="over" role="dialog" aria-label="Neighborhoods" hidden><div class="panel"><h2>Where do you want to drive?</h2><div id="plL"></div>
   <form id="plF" class="place"><label for="plQ">Add a neighborhood</label><div><input id="plQ" placeholder="Any address" autocomplete="off" enterkeyhint="search"><button>Find</button></div></form><button id="plHere" class="link">Use where I am now</button><div id="plR" class="results" role="status"></div>
   <form id="plN" hidden><label for="plName">What should it be called?</label><input id="plName" maxlength="24" autocomplete="off" required><button class="big">Add it</button></form>
   <p class="how">You get a real square mile around that spot. It’s saved only on this phone. Invite someone and the link shows them roughly where it is.</p><button id="plX">Close</button></div></div>
-<div id="rep" hidden><b>Replay</b><button id="repX">Skip</button></div>
+<div id="rep" hidden><b id="repT">Replay</b><button id="repX">Skip</button></div>
 <dialog id="dareDlg"><form method="dialog" id="dareForm"><h2 id="dWho"></h2><p id="dWhat"></p><p class="dt" id="dTime"></p><div class="row"><button type="button" id="dNo">Not now</button><button type="submit" class="ok">Race it</button></div></form></dialog>
 <dialog id="nameDlg"><form method="dialog" id="nameForm"><h2>What should people call you?</h2><label>Name<input id="nWho" maxlength="14" autocomplete="off" required></label><p class="how">It floats over your car, and anyone in town can read it. A nickname is fine.</p><div class="row"><button type="button" id="nCancel">Cancel</button><button type="submit" class="ok">Drive</button></div></form></dialog>
 <div id="lb" class="over" role="dialog" aria-label="Leaderboard" hidden><div class="board"><h2>Leaderboard</h2><div class="seg" id="lbTabs" role="group" aria-label="What to show"><button data-t="daily" id="lbDy" hidden>Today</button><button data-t="recent">Runs</button><button data-t="awards">Awards</button><button data-t="chases" id="lbCh" hidden>Chases</button><button data-t="jumps" id="lbJp" hidden>Jumps</button></div><p id="lbMsg" role="status"></p><ul id="lbList"></ul><p class="fine">Awards count the last 30 days.</p><button class="big" id="lbX">Close</button></div></div>
 <div id="done" class="over" hidden><div id="receipt"></div><div class="after"><button class="big" id="again">Race again</button><button id="swap">Race the trip back</button><button id="lbDone">Leaderboard</button><button id="quit2">Garage</button></div></div>
-<script src="three.min.js"></script><script src="world.js?v=40"></script><script src="cars.js?v=12"></script><script src="net.js?v=10"></script><script src="game.js?v=46"></script>
+<script src="three.min.js"></script><script src="world.js?v=40"></script><script src="cars.js?v=12"></script><script src="net.js?v=10"></script><script src="game.js?v=47"></script>
 </body></html>
