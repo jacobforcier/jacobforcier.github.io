@@ -119,3 +119,6 @@ body:not(.free) #bPlay{display:none}#big.sm{font-size:clamp(34px,10vw,58px);line
 .gm{display:flex!important;flex-direction:column;align-items:flex-start;text-align:left;width:100%;background:var(--pale);border-radius:12px;padding:12px 14px!important;margin:0 0 10px}.gm strong{font-size:18px}.gm span{font-size:14px;font-weight:400;line-height:1.35}.gm:disabled{opacity:.55}
 #dare{text-align:center}#dare p{margin:0 0 6px;line-height:1.4}#dare button{min-height:44px;font:inherit;font-weight:700;text-decoration:underline;color:var(--blue)}#dare .lk{word-break:break-all;user-select:all;-webkit-user-select:all}.dt{font-size:22px;font-weight:800}
 @media (orientation:landscape){.touch #ask,.touch #res{left:auto;transform:none;right:calc(max(12px,env(safe-area-inset-right)) + 132px)}}
+
+/* police chase */
+#copGo{grid-column:1/-1}#copGo strong{display:flex;justify-content:space-between;align-items:center}#copGo i{font-style:normal;font-size:15px;background:#0008;border-radius:20px;padding:3px 14px}#copGo[aria-pressed=true]{background:#a3212a}#copGo[aria-pressed=true] i{background:#fff;color:#a3212a}#bustWhy{text-align:center;font-weight:700;margin:0 0 10px}#bustList{margin:0 0 14px;font-size:16px}#bustList div{display:flex;justify-content:space-between;gap:14px;padding:5px 0;border-top:1px solid #d5dbe8;line-height:1.35}#bustList b{text-align:right;flex:none}
