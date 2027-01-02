@@ -9,8 +9,8 @@ const mine = () => { let k = null; try { k = localStorage.getItem('milkrun-key')
 const call = async (fn, body) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 12000); try { const r = await fetch(API + fn, { method: 'POST', headers: { apikey: PUB, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: c.signal }); if (!r.ok) throw Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(t); } };
 MR.board = { get: () => call('mr_board', { p_key: mine() }), post: p => call('mr_post', { p, p_key: mine() }), remove: id => call('mr_remove', { p_id: id, p_key: mine() }) };
 
-/* police chases have a board of their own. Off until its table exists */
-MR.chaseBoard = false; MR.chase = { get: () => call('mr_chase_board', { p_key: mine() }), post: p => call('mr_chase_post', { p, p_key: mine() }), remove: id => call('mr_chase_remove', { p_id: id, p_key: mine() }) };
+/* police chases have a board of their own. */
+MR.chaseBoard = true; MR.chase = { get: () => call('mr_chase_board', { p_key: mine() }), post: p => call('mr_chase_post', { p, p_key: mine() }), remove: id => call('mr_chase_remove', { p_id: id, p_key: mine() }) };
 /* a neighborhood packed into an invite link. It sits after the #, which browsers never send anywhere */
 MR.invite = { pack: p => '#p=' + b64(new TextEncoder().encode(JSON.stringify([p.id, p.name, p.lat, p.lon]))), open(h) { try { const a = JSON.parse(new TextDecoder().decode(un64(h.slice(3)))); if (!Array.isArray(a) || !/^[a-z0-9]{3,12}$/.test(a[0]) || !(Math.abs(a[2]) < 75) || !(Math.abs(a[3]) <= 180)) return null; return { id: a[0], name: clean(String(a[1])).slice(0, 24) || 'A neighborhood', lat: +(+a[2]).toFixed(3), lon: +(+a[3]).toFixed(3) }; } catch { return null; } } };
 
