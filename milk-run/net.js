@@ -12,7 +12,7 @@ MR.board = { get: () => call('mr_board', { p_key: mine() }), post: p => call('mr
 /* ---------- everyone in town ---------- */
 /* each car tells everyone else where it is, ten times a second, through two free public relays.
    Anyone can talk on them, so nothing that comes in is trusted. */
-const RELAYS = window.__relays || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'], BASE = 'milk-run-v1/creamery-corners/', MAX = 16;
+const RELAYS = window.__relays || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'], BASE = 'milk-run-v2/mht/', MAX = 16;
 let lib = null; const load = () => lib = lib || new Promise((y, n) => { const s = document.createElement('script'); s.src = 'mqtt.min.js'; s.onload = y; s.onerror = () => { lib = null; n(Error('relay')); }; document.head.append(s); });
 const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi, clean = s => String(s).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14);
 MR.room = heard => { const me = Math.random().toString(36).slice(2, 12), seen = new Map(); let links = [], shut = false, n = 0;
